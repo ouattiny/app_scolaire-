@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques scolarité{% endblock %}
+{% block contenu %}
+<h1>Statistiques de scolarité — {{ annee }}</h1>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Toutes classes combinées</h2></div>
+  <div class="stat-cards">
+    <div class="stat-card"><div><div class="valeur">{{ stats.total_du }}</div><div class="libelle">FCFA — total dû (école)</div></div></div>
+    <div class="stat-card accent"><div><div class="valeur">{{ stats.total_paye }}</div><div class="libelle">FCFA — total payé (école)</div></div></div>
+    <div class="stat-card"><div><div class="valeur">{{ stats.total_reste }}</div><div class="libelle">FCFA — total restant (école)</div></div></div>
+  </div>
+
+  <div class="graphique">
+    <div class="graphique-titre">Taux de recouvrement par classe</div>
+    {% for l in stats.par_classe %}
+    {% set taux = ((l.montant_paye / l.montant_du * 100) | round(1)) if l.montant_du else 0 %}
+    <div class="barre-ligne">
+      <div class="barre-etiquette">{{ l.classe.nom }}</div>
+      <div class="barre-piste"><div class="barre-remplissage" style="width:{{ taux }}%;">{{ taux }}%</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Détail par classe</h2></div>
+  {% if not stats.par_classe %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucune classe créée pour l'instant</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Classe</th><th>Effectif</th><th>Montant dû</th><th>Montant payé</th><th>Montant restant</th></tr>
+    {% for l in stats.par_classe %}
+    <tr>
+      <td style="font-weight:600;">{{ l.classe.nom }}</td>
+      <td>{{ l.effectif }}</td>
+      <td>{{ (l.montant_du ~ " FCFA") if l.frais_configures else "—" }}</td>
+      <td>{{ l.montant_paye }} FCFA</td>
+      <td>{{ (l.montant_reste ~ " FCFA") if l.frais_configures else "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  <p style="padding:0 18px 16px; font-size:12px; color:var(--texte-att);">« — » : aucun montant de scolarité n'a encore été configuré pour cette classe (page Scolarité).</p>
+</div>
+{% endblock %}

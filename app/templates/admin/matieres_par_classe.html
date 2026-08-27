@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titre %}Matières par classe{% endblock %}
+{% block contenu %}
+<h1>Matières et coefficients par classe</h1>
+<p class="sous-titre">Choisissez une classe pour activer ses matières, définir leurs coefficients et leur ordre d'affichage.</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div style="flex:1; min-width:220px;">
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        <option value="">-- Choisir une classe --</option>
+        {% for niveau in niveaux %}
+          {% set classes_niveau = classes_par_niveau.get(niveau.id, []) %}
+          {% if classes_niveau %}
+          <optgroup label="{{ 'Premier cycle' if niveau.cycle == 'premier_cycle' else 'Second cycle' }} — {{ niveau.nom }}">
+            {% for c in classes_niveau %}
+            <option value="{{ c.id }}" {{ "selected" if classe_choisie and classe_choisie.id == c.id }}>{{ c.nom }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if classe_choisie %}
+<div class="panneau" style="margin-top:16px; padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Programme de {{ classe_choisie.nom }}</h2></div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="classe_id" value="{{ classe_choisie.id }}">
+    <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+      <tr><th>Activée</th><th>Matière</th><th>Coefficient</th><th>Ordre</th><th>Professeur</th></tr>
+      {% for l in lignes %}
+      <tr>
+        <td>
+          <input type="checkbox" name="actif_{{ l.matiere.id }}" value="1" {{ "checked" if l.actif }} style="width:16px; height:16px;">
+          <input type="hidden" name="actif_{{ l.matiere.id }}" value="0">
+        </td>
+        <td style="font-weight:600;">{{ l.matiere.nom }}</td>
+        <td><input type="number" name="coef_{{ l.matiere.id }}" value="{{ l.coefficient }}" step="0.5" min="0" style="width:70px;"></td>
+        <td><input type="number" name="ordre_{{ l.matiere.id }}" value="{{ l.ordre }}" style="width:60px;"></td>
+        <td>
+          {% if l.professeur %}{{ l.professeur.nom_complet() }}
+          {% else %}<span class="badge attention">Non assigné</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p style="padding:16px 18px;"><button type="submit" class="accent">Enregistrer la configuration</button></p>
+  </form>
+</div>
+<p style="margin-top:14px;"><a class="btn secondaire" href="{{ url_for('admin.matieres') }}">＋ Ajouter une nouvelle matière</a></p>
+{% else %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Choisissez une classe</div>
+    <div class="etat-vide-texte">Sélectionnez une classe ci-dessus pour configurer son programme.</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

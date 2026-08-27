@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Bulletin Trimestriel - {{ etablissement_nom }}</title>
+<style>
+{% include "_bulletin_style.html" %}
+</style>
+</head>
+<body>
+<div class="no-print" style="text-align:center; margin-bottom:8px;">
+  <button onclick="window.print()">Imprimer / Exporter en PDF</button>
+</div>
+{% include "_bulletin_page.html" %}
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Audit{% endblock %}
+{% block contenu %}
+<h1>Historique des modifications</h1>
+<p class="sous-titre">Les 200 dernières modifications sensibles enregistrées dans l'application.</p>
+
+{% if not logs %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🕒</div>
+    <div class="etat-vide-titre">Aucune modification enregistrée</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Date</th><th>Table</th><th>Champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th><th>Auteur</th></tr>
+    {% for log in logs %}
+    <tr>
+      <td style="font-variant-numeric:tabular-nums; color:var(--texte-att); white-space:nowrap;">{{ log.date.strftime("%d/%m/%Y %H:%M") }}</td>
+      <td><span class="badge info">{{ log.table_cible }}</span></td>
+      <td>{{ log.champ }}</td>
+      <td style="color:var(--texte-att);">{{ log.ancienne_valeur or "—" }}</td>
+      <td style="font-weight:600;">{{ log.nouvelle_valeur }}</td>
+      <td>{{ log.auteur.identifiant if log.auteur else "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

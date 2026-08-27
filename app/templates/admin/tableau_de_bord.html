@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+
+<div class="panneau" style="background: linear-gradient(120deg, var(--vert-fonce), #0A5232); color:#fff; border:none;">
+  <div style="font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color: var(--orange-clair);">Bienvenue sur</div>
+  <h1 style="color:#fff; margin: 4px 0 10px;">{{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire Pro" }}</h1>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <span class="badge" style="background: rgba(255,255,255,0.14); color:#fff;">
+      Année scolaire : {{ annee.libelle if annee else "aucune année active" }}
+    </span>
+    {% if trimestre_actif %}
+    <span class="badge" style="background: rgba(255,255,255,0.14); color:#fff;">
+      {{ libelle_trimestre(trimestre_actif.numero) }} en cours
+    </span>
+    {% endif %}
+  </div>
+</div>
+
+{% if not annee %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">i</div>
+    <div class="etat-vide-titre">Aucune année scolaire active</div>
+    <div class="etat-vide-texte">Activez ou créez une année scolaire pour commencer à saisir des données.</div>
+    <a class="btn accent" href="{{ url_for('admin.annees_scolaires') }}">Gérer les années scolaires</a>
+  </div>
+</div>
+{% else %}
+
+<div class="stat-cards" style="margin-top:20px;">
+  <div class="stat-card">
+    <div><div class="valeur">{{ stats.nb_eleves }}</div><div class="libelle">Élèves ({{ stats.nb_garcons }} G / {{ stats.nb_filles }} F)</div></div>
+    <div class="stat-card-icone">🎓</div>
+  </div>
+  <div class="stat-card">
+    <div><div class="valeur">{{ stats.nb_classes }}</div><div class="libelle">Classes</div></div>
+    <div class="stat-card-icone">🏫</div>
+  </div>
+  <div class="stat-card">
+    <div><div class="valeur">{{ stats.nb_professeurs }}</div><div class="libelle">Professeurs</div></div>
+    <div class="stat-card-icone">🧑‍🏫</div>
+  </div>
+  <div class="stat-card">
+    <div><div class="valeur">{{ stats.nb_matieres }}</div><div class="libelle">Matières</div></div>
+    <div class="stat-card-icone">📘</div>
+  </div>
+  <div class="stat-card accent">
+    <div><div class="valeur">{{ stats.nb_notes_saisies }}</div><div class="libelle">Notes saisies {{ "(" ~ libelle_trimestre(trimestre_actif.numero) ~ ")" if trimestre_actif else "" }}</div></div>
+    <div class="stat-card-icone">📝</div>
+  </div>
+  <div class="stat-card accent">
+    <div>
+      <div class="valeur">{{ "%.1f"|format(stats.taux_reussite) ~ " %" if stats.taux_reussite is not none else "—" }}</div>
+      <div class="libelle">Taux de réussite</div>
+    </div>
+    <div class="stat-card-icone">📈</div>
+  </div>
+</div>
+
+<div class="grille-panneaux">
+  <div class="panneau">
+    <div class="panneau-entete">
+      <h2>Alertes et actions à effectuer</h2>
+    </div>
+    {% if alertes %}
+    <div class="liste-alertes">
+      {% for a in alertes %}
+      <a class="alerte-item {{ a.gravite }}" href="{{ a.url }}">
+        <span class="alerte-puce"></span>
+        <span class="alerte-texte">{{ a.texte }}</span>
+        <span class="alerte-fleche">→</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="etat-vide">
+      <div class="etat-vide-icone">✓</div>
+      <div class="etat-vide-titre">Rien à signaler</div>
+      <div class="etat-vide-texte">Aucune alerte pour le trimestre en cours.</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panneau">
+    <div class="panneau-entete">
+      <h2>Activité récente</h2>
+      <a class="btn secondaire" href="{{ url_for('admin.audit') }}" style="padding:6px 12px; font-size:12px;">Tout voir</a>
+    </div>
+    {% if activites %}
+    <div class="liste-activite">
+      {% for act in activites %}
+      <div class="activite-item">
+        <span class="activite-puce"></span>
+        <div>
+          <div class="activite-texte">{{ act.texte }} <span style="color:var(--texte-att);">— {{ act.auteur }}</span></div>
+          <div class="activite-date">{{ act.date.strftime("%d/%m/%Y à %H:%M") }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="etat-vide">
+      <div class="etat-vide-icone">•</div>
+      <div class="etat-vide-titre">Aucune activité récente</div>
+      <div class="etat-vide-texte">Les modifications apparaîtront ici au fil de leur saisie.</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Accès rapides</h2></div>
+  <div class="stat-cards">
+    <a class="btn secondaire" style="justify-content:flex-start;" href="{{ url_for('admin.eleves') }}">👥 Gérer les élèves</a>
+    <a class="btn secondaire" style="justify-content:flex-start;" href="{{ url_for('admin.bulletins') }}">📄 Générer des bulletins</a>
+    <a class="btn secondaire" style="justify-content:flex-start;" href="{{ url_for('admin.statistiques') }}">📊 Statistiques</a>
+    <a class="btn secondaire" style="justify-content:flex-start;" href="{{ url_for('admin.listes') }}">📋 Listes par classe</a>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Contacts parents — {{ classe.nom }}</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 20px; background: #ccc; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 15mm; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 2px; }
+  .sous-titre { text-align: center; font-size: 13px; color: #444; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+  th { background: #e4e4e4; }
+  td.centre, th.centre { text-align: center; }
+  .no-print { text-align: center; margin-bottom: 12px; }
+  .no-print button { padding: 8px 18px; font-size: 13px; cursor: pointer; background: #1a3a6b; color: #fff; border: none; border-radius: 4px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { margin: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Imprimer / Exporter en PDF</button></div>
+<div class="page">
+  <h1>{{ etablissement.nom if etablissement else "" }}</h1>
+  <div class="sous-titre">
+    Contacts des parents — Classe : {{ classe.nom }} ({{ classe.niveau.nom }})
+  </div>
+  <table>
+    <tr>
+      <th>Élève</th>
+      <th>Nom et prénom du parent</th>
+      <th class="centre">Fonction</th>
+      <th class="centre">Téléphone</th>
+    </tr>
+    {% for e in eleves %}
+      {% if not e.contacts_parents %}
+      <tr>
+        <td>{{ e.nom_complet() }}</td>
+        <td colspan="3" style="color:#777;">Aucun contact enregistré</td>
+      </tr>
+      {% endif %}
+      {% for c in e.contacts_parents %}
+      <tr>
+        <td>{{ e.nom_complet() }}</td>
+        <td>{{ c.nom_prenom }}</td>
+        <td class="centre">{{ c.fonction }}</td>
+        <td class="centre">{{ c.telephone }}</td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+    {% if not eleves %}
+    <tr><td colspan="4" style="text-align:center; color:#777;">Aucun élève dans cette classe.</td></tr>
+    {% endif %}
+  </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Mon planning{% endblock %}
+{% block contenu %}
+<h1>Mon emploi du temps</h1>
+
+{% set a_des_creneaux = creneaux_par_jour.values() | map('length') | sum > 0 %}
+{% if not a_des_creneaux %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗓</div>
+    <div class="etat-vide-titre">Aucun créneau planifié</div>
+    <div class="etat-vide-texte">Ton emploi du temps apparaîtra ici dès qu'un créneau te sera attribué.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau">
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    {% for jour in jours %}
+    {% if creneaux_par_jour[jour] %}
+    <div>
+      <div style="font-family:var(--pol-affichage); font-weight:700; font-size:12.5px; color:var(--vert-fonce); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">{{ jour }}</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        {% for c in creneaux_par_jour[jour] %}
+        <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--fond-alt); border-radius:var(--rayon-sm); flex-wrap:wrap;">
+          <span class="badge info" style="font-variant-numeric:tabular-nums;">{{ c.heure_debut }} – {{ c.heure_fin }}</span>
+          <span style="font-weight:600; flex:1; min-width:120px;">{{ c.matiere.nom }}</span>
+          <span style="color:var(--texte-att); font-size:13px;">{{ c.classe.nom }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Pointage des élèves{% endblock %}
+{% block contenu %}
+<h1>Pointage des élèves</h1>
+<p class="sous-titre">{{ jour_semaine }} {{ date_jour }}</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div><label for="date">Date</label><input id="date" type="text" name="date" value="{{ date_jour }}" placeholder="jj/mm/aaaa"></div>
+    <button type="submit">Changer de date</button>
+  </form>
+</div>
+
+{% if not creneaux %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗓</div>
+    <div class="etat-vide-titre">Aucun créneau ce jour-là</div>
+    <div class="etat-vide-texte">Vérifiez l'emploi du temps si ce n'est pas normal.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Horaire</th><th>Classe</th><th>Matière</th><th>Statut</th><th style="text-align:right;">Action</th></tr>
+    {% for c in creneaux %}
+    <tr>
+      <td style="font-variant-numeric:tabular-nums;">{{ c.heure_debut }} — {{ c.heure_fin }}</td>
+      <td style="font-weight:600;">{{ c.classe.nom }}</td>
+      <td>{{ c.matiere.nom }}</td>
+      <td>
+        {% if c.id in deja_pointes %}
+          <span class="badge succes">✓ Déjà pointé</span>
+        {% else %}
+          <span class="badge attention">À pointer</span>
+        {% endif %}
+      </td>
+      <td style="text-align:right;">
+        <a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" href="{{ url_for('pointage.pointer_eleves', emploi_du_temps_id=c.id, date_jour=date_jour) }}">Pointer</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Secrétariat{% endblock %}
+{% block contenu %}
+<h1>Portail Secrétariat</h1>
+
+<div class="stat-cards">
+  <a class="stat-card" style="text-decoration:none;" href="{{ url_for('secretariat.eleves') }}">
+    <div><div class="libelle">Consulter</div><div class="valeur" style="font-size:17px;">Liste des élèves</div></div>
+    <div class="stat-card-icone">🎓</div>
+  </a>
+  <a class="stat-card" style="text-decoration:none;" href="{{ url_for('secretariat.professeurs') }}">
+    <div><div class="libelle">Consulter</div><div class="valeur" style="font-size:17px;">Liste des professeurs</div></div>
+    <div class="stat-card-icone">🧑‍🏫</div>
+  </a>
+  <a class="stat-card accent" style="text-decoration:none;" href="{{ url_for('scolarite.accueil') }}">
+    <div><div class="libelle">Consulter</div><div class="valeur" style="font-size:17px;">Scolarité (montants, paiements)</div></div>
+    <div class="stat-card-icone">💳</div>
+  </a>
+  <a class="stat-card accent" style="text-decoration:none;" href="{{ url_for('scolarite.verifier_recu') }}">
+    <div><div class="libelle">Vérifier</div><div class="valeur" style="font-size:17px;">Authenticité d'un reçu</div></div>
+    <div class="stat-card-icone">🔍</div>
+  </a>
+</div>
+{% endblock %}

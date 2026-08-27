@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Absences professeurs — T{{ trimestre.numero }}</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 20px; background: #ccc; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 15mm; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 2px; }
+  .sous-titre { text-align: center; font-size: 13px; color: #444; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+  th { background: #e4e4e4; }
+  td.centre, th.centre { text-align: center; }
+  .box { display: inline-block; width: 11px; height: 11px; border: 1px solid #000; margin-right: 4px; vertical-align: middle; }
+  .box.coche { background: #000; }
+  .no-print { text-align: center; margin-bottom: 12px; }
+  .no-print button { padding: 8px 18px; font-size: 13px; cursor: pointer; background: #1a3a6b; color: #fff; border: none; border-radius: 4px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { margin: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Imprimer / Exporter en PDF</button></div>
+<div class="page">
+  <h1>{{ etablissement.nom if etablissement else "" }}</h1>
+  <div class="sous-titre">
+    Bilan des heures d'absence — Professeurs (toutes classes) —
+    Trimestre {{ trimestre.numero }} ({{ trimestre.annee_scolaire }})
+  </div>
+  <table>
+    <tr>
+      <th>Date</th>
+      <th>Professeur</th>
+      <th>Classe</th>
+      <th>Matière</th>
+      <th class="centre">Horaire</th>
+      <th class="centre">Justifiée</th>
+      <th class="centre">Non justifiée</th>
+      <th>Motif</th>
+    </tr>
+    {% for a in absences %}
+    <tr>
+      <td>{{ a.date }}</td>
+      <td>{{ a.professeur.nom_complet() }}</td>
+      <td>{{ a.creneau.classe.nom }}</td>
+      <td>{{ a.creneau.matiere.nom }}</td>
+      <td class="centre">{{ a.creneau.heure_debut }} — {{ a.creneau.heure_fin }}</td>
+      <td class="centre"><span class="box {{ 'coche' if a.justifiee }}"></span></td>
+      <td class="centre"><span class="box {{ 'coche' if not a.justifiee }}"></span></td>
+      <td>{{ a.motif or "" }}</td>
+    </tr>
+    {% endfor %}
+    {% if not absences %}
+    <tr><td colspan="8" style="text-align:center; color:#777;">Aucune absence enregistrée sur ce trimestre.</td></tr>
+    {% endif %}
+  </table>
+</div>
+</body>
+</html>

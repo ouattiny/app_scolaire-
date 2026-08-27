@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques{% endblock %}
+{% block contenu %}
+<h1>Statistiques</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not trimestres %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucun trimestre configuré</div>
+    <div class="etat-vide-texte">Configurez le calendrier des trimestres pour voir apparaître les statistiques.</div>
+  </div>
+</div>
+{% else %}
+
+{% if ecole %}
+<div class="panneau">
+  <div class="panneau-entete"><h2>Bilan de l'école — {{ libelle_trimestre(trimestre_choisi.numero) }}</h2></div>
+  <div class="stat-cards">
+    <div class="stat-card"><div><div class="valeur">{{ ecole.effectif }}</div><div class="libelle">Élèves évalués</div></div><div class="stat-card-icone">🎓</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole.admis }}</div><div class="libelle">Admis (≥10/20)</div></div><div class="stat-card-icone">✓</div></div>
+    <div class="stat-card accent"><div><div class="valeur">{{ ecole.taux }} %</div><div class="libelle">Taux de réussite école</div></div><div class="stat-card-icone">📈</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole.par_sexe.M.taux }} %</div><div class="libelle">Réussite garçons ({{ ecole.par_sexe.M.effectif }})</div></div><div class="stat-card-icone">👦</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole.par_sexe.F.taux }} %</div><div class="libelle">Réussite filles ({{ ecole.par_sexe.F.effectif }})</div></div><div class="stat-card-icone">👧</div></div>
+  </div>
+
+  <div class="graphique">
+    <div class="graphique-titre">Taux de réussite par sexe — école entière</div>
+    <div class="barre-ligne">
+      <div class="barre-etiquette">Garçons</div>
+      <div class="barre-piste"><div class="barre-remplissage" style="width:{{ ecole.par_sexe.M.taux }}%;">{{ ecole.par_sexe.M.taux }}%</div></div>
+    </div>
+    <div class="barre-ligne">
+      <div class="barre-etiquette">Filles</div>
+      <div class="barre-piste"><div class="barre-remplissage" style="width:{{ ecole.par_sexe.F.taux }}%; background: var(--orange);">{{ ecole.par_sexe.F.taux }}%</div></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if ecole_annuelle %}
+<div class="panneau">
+  <div class="panneau-entete"><h2>Bilan annuel — {{ trimestre_choisi.annee_scolaire }}</h2></div>
+  <div class="stat-cards">
+    <div class="stat-card"><div><div class="valeur">{{ ecole_annuelle.effectif }}</div><div class="libelle">Élèves évalués</div></div><div class="stat-card-icone">🎓</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole_annuelle.admis }}</div><div class="libelle">Admis (moy. annuelle ≥10/20)</div></div><div class="stat-card-icone">✓</div></div>
+    <div class="stat-card accent"><div><div class="valeur">{{ ecole_annuelle.taux }} %</div><div class="libelle">Taux de réussite annuel</div></div><div class="stat-card-icone">📈</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole_annuelle.par_sexe.M.taux }} %</div><div class="libelle">Annuel — Garçons</div></div><div class="stat-card-icone">👦</div></div>
+    <div class="stat-card"><div><div class="valeur">{{ ecole_annuelle.par_sexe.F.taux }} %</div><div class="libelle">Annuel — Filles</div></div><div class="stat-card-icone">👧</div></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Taux de réussite par classe</h2></div>
+  <div class="graphique" style="margin-top:0;">
+    {% for l in lignes %}
+    <div class="barre-ligne">
+      <div class="barre-etiquette">{{ l.classe.nom }}</div>
+      <div class="barre-piste"><div class="barre-remplissage" style="width:{{ l.taux_reussite }}%;">{{ l.taux_reussite }}%</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Détail par classe</h2></div>
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr>
+      <th>Classe</th><th>Effectif</th><th>Moy. générale</th>
+      <th>Min</th><th>Max</th><th>Admis</th><th>Taux réussite</th>
+      <th>Garçons</th><th>Filles</th>
+    </tr>
+    {% for l in lignes %}
+    <tr>
+      <td style="font-weight:600;">{{ l.classe.nom }}</td>
+      <td>{{ l.effectif }}</td>
+      <td>{{ l.moyenne_generale }}/20</td>
+      <td>{{ l.moyenne_min }}</td>
+      <td>{{ l.moyenne_max }}</td>
+      <td>{{ l.admis }} / {{ l.effectif }}</td>
+      <td><span class="badge {{ 'succes' if l.taux_reussite >= 50 else 'danger' }}">{{ l.taux_reussite }} %</span></td>
+      <td>{{ l.par_sexe.M.taux }} % <span style="color:var(--texte-att);">({{ l.par_sexe.M.effectif }})</span></td>
+      <td>{{ l.par_sexe.F.taux }} % <span style="color:var(--texte-att);">({{ l.par_sexe.F.effectif }})</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

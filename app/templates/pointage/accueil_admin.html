@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Pointage{% endblock %}
+{% block contenu %}
+<h1>Pointage des absences</h1>
+<p class="sous-titre">Suivi des absences élèves et professeurs.</p>
+
+<div class="stat-cards">
+  <a class="btn secondaire" style="padding:16px 18px; justify-content:flex-start;" href="{{ url_for('pointage.eleves_historique') }}">📋 Absences élèves — historique</a>
+  <a class="btn secondaire" style="padding:16px 18px; justify-content:flex-start;" href="{{ url_for('pointage.professeurs_jour') }}">🧑‍🏫 Pointage des professeurs (aujourd'hui)</a>
+  <a class="btn secondaire" style="padding:16px 18px; justify-content:flex-start;" href="{{ url_for('pointage.professeurs_historique') }}">📋 Absences professeurs — historique</a>
+</div>
+{% endblock %}

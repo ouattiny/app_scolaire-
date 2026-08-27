@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titre %}Saisie des notes{% endblock %}
+{% block contenu %}
+
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+  <div>
+    <h1 style="margin:0 0 4px;">{{ affectation.matiere.nom }} — {{ affectation.classe.nom }}</h1>
+    <div style="color:var(--texte-att); font-size:13px;">
+      {{ libelle_trimestre(trimestre.numero) }} · Période : {{ trimestre.date_debut or "non définie" }} au {{ trimestre.date_fin or "non définie" }}
+    </div>
+  </div>
+  <div style="text-align:right;">
+    <div id="compteur-saisies" class="valeur" style="font-family:var(--pol-affichage); font-size:22px; font-weight:700; color:var(--vert-fonce);">0 / {{ eleves|length }}</div>
+    <div style="font-size:11.5px; color:var(--texte-att);">notes saisies</div>
+  </div>
+</div>
+
+{% if not periode_ouverte %}
+<div class="flash flash-warning">
+  La date du jour est en dehors de la période définie pour ce trimestre dans le calendrier.
+  Tu peux quand même saisir les notes, mais vérifie les dates du calendrier si ce n'est pas normal.
+</div>
+{% endif %}
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <form method="post" id="form-notes">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table class="data" style="box-shadow:none; border-radius:0;">
+      <tr><th style="width:60%;">Élève</th><th>Note /20</th></tr>
+      {% for e in eleves %}
+      <tr>
+        <td style="font-weight:500;">{{ e.nom_complet() }}</td>
+        <td>
+          <input type="text" inputmode="decimal" class="champ-note" name="note_{{ e.id }}" style="width:80px; text-align:center; {{ 'border-color: var(--danger);' if erreurs.get(e.id) }}"
+                 value="{{ notes_existantes.get(e.id, '') }}" placeholder="0 à 20">
+          {% if erreurs.get(e.id) %}
+          <div style="color:var(--danger); font-size:12px; margin-top:3px;">{{ erreurs.get(e.id) }}</div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="padding:16px 18px;">
+      <button type="submit" class="accent">💾 Enregistrer les notes</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var champs = document.querySelectorAll('.champ-note');
+  var compteur = document.getElementById('compteur-saisies');
+  function recompter() {
+    var n = 0;
+    champs.forEach(function (c) { if (c.value.trim() !== '') n++; });
+    compteur.textContent = n + ' / ' + champs.length;
+  }
+  champs.forEach(function (c) { c.addEventListener('input', recompter); });
+  recompter();
+})();
+</script>
+{% endblock %}

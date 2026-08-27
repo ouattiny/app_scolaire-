@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block titre %}Professeurs{% endblock %}
+{% block contenu %}
+<h1>Professeurs</h1>
+<p class="sous-titre">{{ professeurs|length }} professeur(s) enregistré(s)</p>
+
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter un professeur
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="nom">Nom</label><input id="nom" name="nom" required></div>
+    <div><label for="prenoms">Prénoms</label><input id="prenoms" name="prenoms"></div>
+    <div><label for="identifiant">Identifiant de connexion</label><input id="identifiant" name="identifiant" required></div>
+    <div><label for="mot_de_passe">Mot de passe</label><input id="mot_de_passe" name="mot_de_passe" type="password" required></div>
+    <button type="submit" class="accent">Créer le compte</button>
+  </form>
+</details>
+
+{% if not professeurs %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🧑‍🏫</div>
+    <div class="etat-vide-titre">Aucun professeur enregistré</div>
+    <div class="etat-vide-texte">Ajoutez votre premier professeur pour commencer.</div>
+  </div>
+</div>
+{% else %}
+{% for p in professeurs %}
+<form id="form-modif-{{ p.id }}" method="post" action="{{ url_for('admin.modifier_professeur', professeur_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+{% endfor %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Nom &amp; prénoms</th><th>Identifiant</th><th>Compte</th><th>Matières / classes</th><th style="text-align:right;">Actions</th></tr>
+    {% for p in professeurs %}
+    {% set affs = affectations_par_prof.get(p.id, []) %}
+    {% set compte = comptes_par_prof.get(p.id) %}
+    <tr>
+      <td style="display:flex; align-items:center; gap:10px;">
+        <div style="width:32px; height:32px; border-radius:50%; background:var(--vert-clair); color:var(--vert-fonce); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0;">{{ p.nom[:1]|upper }}</div>
+        <div>
+          <input type="text" name="nom" value="{{ p.nom }}" form="form-modif-{{ p.id }}" style="width:110px; padding:6px 8px;">
+          <input type="text" name="prenoms" value="{{ p.prenoms or '' }}" form="form-modif-{{ p.id }}" placeholder="Prénoms" style="width:120px; padding:6px 8px; margin-top:4px;">
+        </div>
+      </td>
+      <td style="color:var(--texte-att); font-size:13px;">{{ compte.identifiant if compte else "—" }}</td>
+      <td style="font-size:12px;">
+        {% if compte %}
+          {% if compte.actif %}
+            <span class="badge succes">Actif</span>
+          {% else %}
+            <span class="badge danger">Désactivé</span>
+          {% endif %}
+          <div style="color:var(--texte-att); margin-top:4px; white-space:nowrap;">
+            {% if compte.derniere_connexion_reussie %}
+              Dernier accès : {{ compte.derniere_connexion_reussie.strftime("%d/%m/%Y %H:%M") }}
+            {% else %}
+              Jamais connecté
+            {% endif %}
+          </div>
+        {% else %}
+          <span style="color:var(--texte-att);">—</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if affs %}
+          <div style="display:flex; gap:4px; flex-wrap:wrap; max-width:260px;">
+          {% for a in affs[:4] %}
+            <span class="badge info">{{ a.matiere.nom }} · {{ a.classe.nom }}</span>
+          {% endfor %}
+          {% if affs|length > 4 %}<span class="badge">+{{ affs|length - 4 }}</span>{% endif %}
+          </div>
+        {% else %}
+          <span style="color:var(--texte-att); font-size:12px;">Aucune affectation</span>
+        {% endif %}
+      </td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button type="submit" class="secondaire" style="padding:6px 10px; font-size:12px;" form="form-modif-{{ p.id }}">Enregistrer</button>
+        <button type="button" class="secondaire" style="padding:6px 10px; font-size:12px;" onclick="document.getElementById('bloc-identifiants-{{ p.id }}').classList.toggle('cache')">
+          🔑 Identifiants
+        </button>
+        {% if compte %}
+        <form method="post" action="{{ url_for('admin.basculer_actif_professeur', professeur_id=p.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if compte.actif %}
+          <button type="submit" class="secondaire" style="padding:6px 10px; font-size:12px;" onclick="return confirm('Désactiver ce compte ? {{ p.nom_complet() }} ne pourra plus se connecter, ni sur le web ni sur mobile, et ses sessions mobiles en cours seront coupées immédiatement.');">
+            Désactiver
+          </button>
+          {% else %}
+          <button type="submit" class="accent" style="padding:6px 10px; font-size:12px;">Réactiver</button>
+          {% endif %}
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.supprimer_professeur', professeur_id=p.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 10px; font-size:12px;" onclick="return confirm('Supprimer ce professeur ? Cette action retire aussi ses affectations et son accès de connexion.');">
+            Supprimer
+          </button>
+        </form>
+      </td>
+    </tr>
+    <tr id="bloc-identifiants-{{ p.id }}" class="cache">
+      <td colspan="5" style="background:var(--fond-alt);">
+        <form class="inline" method="post" action="{{ url_for('admin.reinitialiser_identifiants', professeur_id=p.id) }}" style="margin:6px 0; background:none; box-shadow:none; border:none; padding:10px 4px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div><label for="identifiant-{{ p.id }}">Nouvel identifiant</label><input id="identifiant-{{ p.id }}" type="text" name="identifiant" placeholder="laisser vide pour ne pas changer"></div>
+          <div><label for="mot_de_passe-{{ p.id }}">Nouveau mot de passe</label><input id="mot_de_passe-{{ p.id }}" type="password" name="mot_de_passe" placeholder="laisser vide pour ne pas changer"></div>
+          <button type="submit" class="accent">Mettre à jour les identifiants</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<style>.cache { display: none; }</style>
+{% endblock %}

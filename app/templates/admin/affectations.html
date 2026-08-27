@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titre %}Affectations{% endblock %}
+{% block contenu %}
+<h1>Affectations</h1>
+<p class="sous-titre">Associe un professeur à une matière pour une classe donnée, avec son coefficient.</p>
+<p><a class="btn secondaire" href="{{ url_for('admin.matieres_par_classe') }}">⚙ Configurer les matières par classe</a></p>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Nouvelle affectation</h2></div>
+  <form class="inline" method="post" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label>Professeur</label>
+      <select name="professeur_id">
+        <option value="">-- Non assigné pour l'instant --</option>
+        {% for p in professeurs %}<option value="{{ p.id }}">{{ p.nom_complet() }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label>Classe</label>
+      <select name="classe_id" required>
+        {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label>Matière</label>
+      <select name="matiere_id" required>
+        {% for m in matieres %}<option value="{{ m.id }}">{{ m.nom }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label>Coefficient (pour cette classe)</label>
+      <input type="number" name="coefficient" step="0.5" min="0" value="1" required style="width:80px;">
+    </div>
+    <button type="submit" class="accent">Affecter</button>
+  </form>
+</div>
+
+{% if not affectations %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Aucune affectation créée</div>
+  </div>
+</div>
+{% else %}
+{% for a in affectations %}
+<form id="form-aff-{{ a.id }}" method="post" action="{{ url_for('admin.modifier_affectation', affectation_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+{% endfor %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Professeur</th><th>Classe</th><th>Matière</th><th>Coefficient</th><th>Statut</th><th style="text-align:right;">Action</th></tr>
+    {% for a in affectations %}
+    <tr {% if not a.active %}style="opacity:0.55;"{% endif %}>
+      <td style="font-weight:600;">{{ a.professeur.nom_complet() if a.professeur else "—" }}</td>
+      <td>{{ a.classe.nom }}</td>
+      <td>{{ a.matiere.nom }}</td>
+      <td><input type="number" name="coefficient" step="0.5" min="0" value="{{ a.coefficient }}" style="width:70px;" form="form-aff-{{ a.id }}"></td>
+      <td>{% if not a.active %}<span class="badge danger">Inactive</span>{% else %}<span class="badge succes">Active</span>{% endif %}</td>
+      <td style="text-align:right;"><button type="submit" class="secondaire" style="padding:6px 12px; font-size:12px;" form="form-aff-{{ a.id }}">Enregistrer</button></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

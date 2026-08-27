@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<h1>Bienvenue</h1>
+<p class="sous-titre">Vue d'ensemble de l'établissement.</p>
+
+<div class="stat-cards">
+  <div class="stat-card"><div><div class="valeur">{{ stats.nb_eleves }}</div><div class="libelle">Élèves</div></div><div class="stat-card-icone">🎓</div></div>
+  <div class="stat-card"><div><div class="valeur">{{ stats.nb_classes }}</div><div class="libelle">Classes</div></div><div class="stat-card-icone">🏫</div></div>
+  <div class="stat-card"><div><div class="valeur">{{ stats.nb_professeurs }}</div><div class="libelle">Professeurs</div></div><div class="stat-card-icone">🧑‍🏫</div></div>
+  <div class="stat-card"><div><div class="valeur">{{ stats.nb_matieres }}</div><div class="libelle">Matières</div></div><div class="stat-card-icone">📘</div></div>
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Accès rapides</h2></div>
+  <div class="stat-cards">
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('admin.statistiques') }}">📊 Statistiques</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('direction.moyennes_matieres') }}">📘 Moyennes par matière</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('direction.listes') }}">📋 Listes par classe</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('admin.bulletins') }}">📄 Bulletins</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('direction.absences') }}">🗓 Absences</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titre %}Calendrier{% endblock %}
+{% block contenu %}
+<h1>Calendrier des trimestres</h1>
+<p class="sous-titre">Les dates de chaque trimestre régissent les périodes de saisie des notes et les calculs de moyennes.</p>
+
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter un trimestre
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="numero">Trimestre</label>
+      <select id="numero" name="numero" required>
+        <option value="" disabled selected>-- Choisir --</option>
+        <option value="1">Premier trimestre</option>
+        <option value="2">Deuxième trimestre</option>
+        <option value="3">Troisième trimestre</option>
+      </select>
+    </div>
+    <div><label for="annee_scolaire">Année scolaire</label><input id="annee_scolaire" name="annee_scolaire" placeholder="2025-2026" required></div>
+    <div><label for="date_debut">Date de début</label><input id="date_debut" name="date_debut" placeholder="jj/mm/aaaa" required></div>
+    <div><label for="date_fin">Date de fin</label><input id="date_fin" name="date_fin" placeholder="jj/mm/aaaa" required></div>
+    <button type="submit" class="accent">Enregistrer</button>
+  </form>
+</details>
+
+{% if not trimestres %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucun trimestre configuré</div>
+    <div class="etat-vide-texte">Ajoutez votre premier trimestre pour commencer.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Trimestre</th><th>Année scolaire</th><th>Début</th><th>Fin</th><th style="text-align:right;">Actions</th></tr>
+    {% for t in trimestres %}
+    <tr>
+      <td style="font-weight:600;">{{ libelle_trimestre(t.numero) }}</td>
+      <td>{{ t.annee_scolaire }}</td>
+      <td>{{ t.date_debut }}</td>
+      <td>{{ t.date_fin }}</td>
+      <td style="text-align:right;">
+        <form method="post" action="{{ url_for('admin.supprimer_trimestre', trimestre_id=t.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 12px; font-size:12px;" onclick="return confirm('Supprimer ce trimestre ?');">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

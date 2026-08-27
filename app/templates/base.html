@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Gestion Scolaire{% endblock %}{% if etablissement_app and etablissement_app.nom %} — {{ etablissement_app.nom }}{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.get('user_id') %}
+  <div class="overlay-menu" id="overlay-menu" onclick="fermerMenu()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-etab">
+      {{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire" }}
+      <div><span class="role-badge">
+        {%- if session.get('role') == 'admin' -%}Administrateur
+        {%- elif session.get('role') == 'professeur' -%}Professeur
+        {%- elif session.get('role') == 'directeur' -%}Directeur
+        {%- elif session.get('role') == 'censeur' -%}Censeur
+        {%- elif session.get('role') == 'chef_etablissement' -%}Chef d'établissement
+        {%- elif session.get('role') == 'secretaire' -%}Secrétaire
+        {%- endif -%}
+      </span></div>
+    </div>
+    <nav class="menu">
+      <a href="{{ url_for('accueil') }}">Accueil</a>
+
+      {% if session.get('role') == 'admin' %}
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Pédagogie</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('admin.tableau_de_bord') }}">Tableau de bord</a>
+            <a href="{{ url_for('admin.eleves') }}">Élèves</a>
+            <a href="{{ url_for('admin.bulletins') }}">Bulletins</a>
+            <a href="{{ url_for('emploi.gerer') }}">Emploi du temps</a>
+            <a href="{{ url_for('pointage.accueil') }}">Pointage</a>
+            <a href="{{ url_for('admin.listes') }}">Listes par classe</a>
+            <a href="{{ url_for('admin.contacts') }}">Contact Parents</a>
+            <a href="{{ url_for('scolarite.accueil') }}">Scolarité</a>
+            <a href="{{ url_for('scolarite.historique') }}">Historique scolarité</a>
+            <a href="{{ url_for('scolarite.statistiques') }}">Statistiques scolarité</a>
+            <a href="{{ url_for('scolarite.verifier_recu') }}">Vérifier un reçu</a>
+          </div>
+        </div>
+
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Résultats</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('admin.statistiques') }}">Statistiques</a>
+            <a href="{{ url_for('admin.moyennes_matieres') }}">Moyennes par matière</a>
+            <a href="{{ url_for('admin.conduite') }}">Assiduité &amp; conduite</a>
+            <a href="{{ url_for('admin.verification_moyennes') }}">Vérification des moyennes</a>
+          </div>
+        </div>
+
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Organisation</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('admin.professeurs') }}">Professeurs</a>
+            <a href="{{ url_for('admin.direction') }}">Direction</a>
+            <a href="{{ url_for('admin.affectations') }}">Affectations</a>
+            <a href="{{ url_for('admin.calendrier') }}">Calendrier</a>
+            <a href="{{ url_for('archives.accueil') }}">Archives</a>
+          </div>
+        </div>
+
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Paramètres</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('admin.mon_compte') }}">Mon compte</a>
+            <a href="{{ url_for('admin.etablissement') }}">Établissement</a>
+            <a href="{{ url_for('admin.classes') }}">Classes</a>
+            <a href="{{ url_for('admin.matieres') }}">Matières &amp; coefficients</a>
+            <a href="{{ url_for('admin.matieres_par_classe') }}">Matières par classe</a>
+            <a href="{{ url_for('admin.audit') }}">Audit</a>
+            <a href="{{ url_for('admin.securite') }}">Sécurité</a>
+            <a href="{{ url_for('admin.sauvegarde') }}">Sauvegarde</a>
+            <a href="{{ url_for('admin.annees_scolaires') }}">Années scolaires</a>
+          </div>
+        </div>
+      {% elif session.get('role') == 'professeur' %}
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Mon espace</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('professeur.tableau_de_bord') }}">Mes classes</a>
+            <a href="{{ url_for('pointage.eleves_jour') }}">Pointage</a>
+            <a href="{{ url_for('emploi.mon_planning') }}">Emploi du temps</a>
+          </div>
+        </div>
+      {% elif session.get('role') == 'secretaire' %}
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Secrétariat</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('secretariat.eleves') }}">Élèves</a>
+            <a href="{{ url_for('secretariat.professeurs') }}">Professeurs</a>
+            <a href="{{ url_for('scolarite.accueil') }}">Scolarité</a>
+            <a href="{{ url_for('scolarite.historique') }}">Historique scolarité</a>
+            <a href="{{ url_for('scolarite.statistiques') }}">Statistiques scolarité</a>
+            <a href="{{ url_for('scolarite.verifier_recu') }}">Vérifier un reçu</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="categorie">
+          <button type="button" class="categorie-titre" onclick="toggleCategorie(this)">Consultation</button>
+          <div class="categorie-liens">
+            <a href="{{ url_for('admin.statistiques') }}">Statistiques</a>
+            <a href="{{ url_for('direction.moyennes_matieres') }}">Moyennes par matière</a>
+            <a href="{{ url_for('admin.conduite') }}">Assiduité &amp; conduite</a>
+            <a href="{{ url_for('admin.verification_moyennes') }}">Vérification des moyennes</a>
+            <a href="{{ url_for('direction.listes') }}">Listes par classe</a>
+            <a href="{{ url_for('admin.contacts') }}">Contact Parents</a>
+            <a href="{{ url_for('scolarite.accueil') }}">Scolarité</a>
+            <a href="{{ url_for('scolarite.historique') }}">Historique scolarité</a>
+            <a href="{{ url_for('scolarite.statistiques') }}">Statistiques scolarité</a>
+            <a href="{{ url_for('scolarite.verifier_recu') }}">Vérifier un reçu</a>
+            <a href="{{ url_for('admin.bulletins') }}">Bulletins</a>
+            <a href="{{ url_for('direction.absences') }}">Absences</a>
+            <a href="{{ url_for('archives.accueil') }}">Archives</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <a class="deconnexion" href="{{ url_for('auth.deconnexion') }}">Déconnexion</a>
+    </nav>
+  </aside>
+  {% endif %}
+
+  <div class="contenu-principal">
+    {% if session.get('user_id') %}
+    <header class="topbar">
+      <div class="topbar-gauche">
+        <button class="bouton-menu" onclick="ouvrirMenu()" aria-label="Ouvrir le menu"><span></span></button>
+        <div class="titre-page">{% block titre_page %}{{ self.titre() }}{% endblock %}</div>
+      </div>
+      <div class="topbar-droite">
+        {% if annee_active_globale %}
+          <span class="pastille-annee" title="Année scolaire active">{{ annee_active_globale.libelle }}</span>
+        {% endif %}
+        {% if utilisateur_connecte_obj %}
+          <details class="menu-profil">
+            <summary>
+              <span class="profil-avatar">{{ utilisateur_connecte_obj.nom_affiche()[:1]|upper }}</span>
+              <span class="profil-texte">
+                <span class="profil-nom">{{ utilisateur_connecte_obj.nom_affiche() }}</span>
+                <span class="profil-role">
+                  {%- if session.get('role') == 'admin' -%}Administrateur
+                  {%- elif session.get('role') == 'professeur' -%}Professeur
+                  {%- elif session.get('role') == 'directeur' -%}Directeur
+                  {%- elif session.get('role') == 'censeur' -%}Censeur
+                  {%- elif session.get('role') == 'chef_etablissement' -%}Chef d'établissement
+                  {%- elif session.get('role') == 'secretaire' -%}Secrétaire
+                  {%- endif -%}
+                </span>
+              </span>
+            </summary>
+            <div class="menu-profil-popup">
+              <span class="profil-nom" style="display:block;">{{ utilisateur_connecte_obj.nom_affiche() }}</span>
+              <span class="profil-role" style="display:block;">
+                {%- if session.get('role') == 'admin' -%}Administrateur
+                {%- elif session.get('role') == 'professeur' -%}Professeur
+                {%- elif session.get('role') == 'directeur' -%}Directeur
+                {%- elif session.get('role') == 'censeur' -%}Censeur
+                {%- elif session.get('role') == 'chef_etablissement' -%}Chef d'établissement
+                {%- elif session.get('role') == 'secretaire' -%}Secrétaire
+                {%- endif -%}
+              </span>
+              <hr>
+              {% if session.get('role') == 'admin' %}
+              <a href="{{ url_for('admin.mon_compte') }}">Mon compte</a>
+              {% endif %}
+              <a class="danger" href="{{ url_for('auth.deconnexion') }}">Déconnexion</a>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    </header>
+    {% endif %}
+    <main>
+      {% include "_toasts.html" %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+  <script>
+    function ouvrirMenu() {
+      document.getElementById('sidebar').classList.add('ouverte');
+      document.getElementById('overlay-menu').classList.add('visible');
+    }
+    function fermerMenu() {
+      document.getElementById('sidebar').classList.remove('ouverte');
+      document.getElementById('overlay-menu').classList.remove('visible');
+    }
+
+    // Ferme le menu du profil (icône avec l'initiale, en haut à droite)
+    // dès qu'on clique en dehors, comme n'importe quel menu déroulant.
+    document.addEventListener('click', function (evt) {
+      var menuProfil = document.querySelector('details.menu-profil[open]');
+      if (menuProfil && !menuProfil.contains(evt.target)) {
+        menuProfil.open = false;
+      }
+    });
+
+    function toggleCategorie(bouton) {
+      var groupe = bouton.nextElementSibling;
+      var estOuvert = groupe.classList.toggle('ouverte');
+      bouton.classList.toggle('ouverte', estOuvert);
+      try {
+        var etats = JSON.parse(localStorage.getItem('menuCategories') || '{}');
+        etats[bouton.textContent.trim()] = estOuvert;
+        localStorage.setItem('menuCategories', JSON.stringify(etats));
+      } catch (e) { /* stockage indisponible : pas grave, juste pas de mémorisation */ }
+    }
+
+    // Rouvre les catégories que l'utilisateur avait laissées ouvertes,
+    // et ouvre automatiquement celle qui contient la page actuelle.
+    (function () {
+      var boutons = document.querySelectorAll('.categorie-titre');
+      var etats = {};
+      try { etats = JSON.parse(localStorage.getItem('menuCategories') || '{}'); } catch (e) {}
+
+      boutons.forEach(function (bouton) {
+        var groupe = bouton.nextElementSibling;
+        var contientPageActuelle = groupe.querySelector('a[href="' + window.location.pathname + '"]') !== null;
+        var nom = bouton.textContent.trim();
+        if (contientPageActuelle || etats[nom]) {
+          groupe.classList.add('ouverte');
+          bouton.classList.add('ouverte');
+        }
+      });
+    })();
+
+    // Met en surbrillance le lien de menu correspondant à la page actuelle
+    // (dans la barre latérale, qu'il soit au premier niveau ou dans une
+    // catégorie dépliable), pour que l'utilisateur voie toujours où il se
+    // trouve dans l'application.
+    (function () {
+      var lien = document.querySelector(
+        'nav.menu > a[href="' + window.location.pathname + '"], ' +
+        '.categorie-liens a[href="' + window.location.pathname + '"]'
+      );
+      if (lien) lien.classList.add('active');
+    })();
+
+    // Anime les chiffres des cartes statistiques (tableau de bord, etc.)
+    // en les faisant compter de 0 jusqu'à leur valeur réelle : moment
+    // signature de l'interface, générique (s'applique à toute page qui
+    // utilise .stat-card sans rien avoir à changer dans ses gabarits).
+    // Respecte la préférence "mouvement réduit" : dans ce cas, la valeur
+    // finale s'affiche directement, sans animation.
+    (function () {
+      var reduireMouvement = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var elements = document.querySelectorAll('.stat-card .valeur');
+
+      elements.forEach(function (el) {
+        var texteOriginal = el.textContent.trim();
+        var correspondance = texteOriginal.match(/^(-?[\d\s]+(?:[.,]\d+)?)/);
+        if (!correspondance) return; // ex: "—" ou un texte non numérique : on laisse tel quel
+
+        var partieNombre = correspondance[1];
+        var suffixe = texteOriginal.slice(partieNombre.length);
+        var cible = parseFloat(partieNombre.replace(/\s/g, '').replace(',', '.'));
+        if (isNaN(cible) || reduireMouvement) return;
+
+        var decimales = (partieNombre.split(/[.,]/)[1] || '').length;
+        var duree = 900;
+        var depart = null;
+
+        function formater(valeur) {
+          return valeur.toLocaleString('fr-FR', {
+            minimumFractionDigits: decimales, maximumFractionDigits: decimales,
+          });
+        }
+
+        el.textContent = formater(0) + suffixe;
+
+        function etape(horodatage) {
+          if (depart === null) depart = horodatage;
+          var progression = Math.min((horodatage - depart) / duree, 1);
+          var relache = 1 - Math.pow(1 - progression, 3); // easing "out-cubic"
+          el.textContent = formater(cible * relache) + suffixe;
+          if (progression < 1) {
+            requestAnimationFrame(etape);
+          } else {
+            el.textContent = texteOriginal; // valeur d'origine exacte à la fin
+          }
+        }
+        requestAnimationFrame(etape);
+      });
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='toasts.js') }}"></script>
+</body>
+</html>

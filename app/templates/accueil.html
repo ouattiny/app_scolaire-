@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<h1>Bienvenue{% if etablissement %} — {{ etablissement.nom }}{% endif %}</h1>
+
+{% if session.get('role') == 'admin' %}
+<div class="stat-cards">
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.tableau_de_bord') }}">Tableau de bord</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.eleves') }}">Gérer les élèves</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('emploi.gerer') }}">Emploi du temps</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('pointage.accueil') }}">Pointage</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.listes') }}">Listes par classe</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.statistiques') }}">Statistiques</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.moyennes_matieres') }}">Moyennes par matière</a>
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('admin.matieres') }}">Paramètres</a>
+</div>
+{% elif session.get('role') == 'professeur' %}
+<div class="stat-cards">
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('professeur.tableau_de_bord') }}">Mes classes et matières</a>
+</div>
+{% elif session.get('role') == 'secretaire' %}
+<div class="stat-cards">
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('secretariat.accueil') }}">Accéder au portail</a>
+</div>
+{% else %}
+<div class="stat-cards">
+  <a class="btn" style="padding:16px 22px;" href="{{ url_for('direction.accueil') }}">Accéder au portail</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titre %}Sécurité{% endblock %}
+{% block contenu %}
+<h1>Sécurité des connexions</h1>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Comptes</h2></div>
+  {% if not comptes %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucun compte</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Identifiant</th><th>Tentatives échouées</th><th>Statut</th><th>Verrouillé jusqu'à</th><th>Dernière connexion réussie</th><th style="text-align:right;">Action</th></tr>
+    {% for c in comptes %}
+    <tr>
+      <td style="font-weight:600;">{{ c.identifiant }} <span style="color:var(--texte-att); font-size:12px; font-weight:400;">({{ c.role }})</span></td>
+      <td>{{ c.tentatives_echouees }}</td>
+      <td>
+        {% if c.actuellement_verrouille() %}
+          <span class="badge danger">Bloqué (palier {{ c.niveau_verrouillage }})</span>
+        {% else %}
+          <span class="badge succes">Actif</span>
+        {% endif %}
+      </td>
+      <td style="font-size:12.5px; color:var(--texte-att);">{{ c.verrouille_jusqu_a.strftime("%d/%m/%Y %H:%M:%S") if c.actuellement_verrouille() else "—" }}</td>
+      <td style="font-size:12.5px; color:var(--texte-att);">{{ c.derniere_connexion_reussie.strftime("%d/%m/%Y %H:%M") if c.derniere_connexion_reussie else "—" }}</td>
+      <td style="text-align:right;">
+        {% if c.actuellement_verrouille() %}
+        <form method="post" action="{{ url_for('admin.deverrouiller_compte', utilisateur_id=c.id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondaire" style="padding:6px 12px; font-size:12px;" onclick="return confirm('Débloquer le compte « {{ c.identifiant }} » maintenant ?');">Débloquer</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Journal des connexions</h2></div>
+  {% if not journal %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucun évènement enregistré</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Date</th><th>Identifiant saisi</th><th>Évènement</th><th>Adresse IP</th><th>Palier</th></tr>
+    {% for j in journal %}
+    <tr>
+      <td style="font-variant-numeric:tabular-nums; color:var(--texte-att); white-space:nowrap;">{{ j.date.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+      <td>{{ j.identifiant_saisi or "—" }}</td>
+      <td>
+        {% if j.type_evenement == "connexion_reussie" %}<span class="badge succes">Connexion réussie</span>
+        {% elif j.type_evenement == "tentative_echouee" %}<span class="badge danger">Tentative échouée</span>
+        {% elif j.type_evenement == "compte_verrouille" %}<span class="badge danger">Compte verrouillé</span>
+        {% elif j.type_evenement == "compte_deverrouille" %}<span class="badge succes">Compte déverrouillé</span>
+        {% elif j.type_evenement == "deverrouillage_administrateur" %}<span class="badge succes">Déverrouillage administrateur</span>
+        {% else %}{{ j.type_evenement }}
+        {% endif %}
+      </td>
+      <td style="color:var(--texte-att); font-size:12.5px;">{{ j.adresse_ip or "—" }}</td>
+      <td>{{ j.niveau_verrouillage or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

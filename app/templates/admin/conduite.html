@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titre %}Assiduité &amp; conduite{% endblock %}
+{% block contenu %}
+<h1>Assiduité &amp; conduite par classe</h1>
+<p class="sous-titre">Conduite calculée automatiquement : 16 − ((heures d'absence − heures justifiées) / 3).</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie or not trimestre_choisi %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Configuration requise</div>
+    <div class="etat-vide-texte">Créez d'abord une classe et un trimestre (page Calendrier).</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+  <div style="font-weight:700; font-family:var(--pol-affichage); color:var(--encre);">{{ classe_choisie.nom }} — {{ libelle_trimestre(trimestre_choisi.numero) }}</div>
+  <a class="btn secondaire" target="_blank" href="{{ url_for('admin.conduite_imprimer', classe_id=classe_choisie.id, trimestre_id=trimestre_choisi.id) }}">🖨 Imprimer cette liste</a>
+</div>
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr>
+      <th>Matricule</th><th>Nom</th><th>Prénoms</th><th>Sexe</th>
+      <th>Heures d'absence</th><th>Justifiées</th><th>Non justifiées</th><th>Conduite /16</th>
+    </tr>
+    {% for l in lignes %}
+    <tr>
+      <td style="color:var(--texte-att); font-variant-numeric:tabular-nums;">{{ l.eleve.matricule }}</td>
+      <td style="font-weight:600;">{{ l.eleve.nom }}</td>
+      <td>{{ l.eleve.prenoms }}</td>
+      <td><span class="badge {{ 'info' if l.eleve.sexe == 'M' else 'attention' }}">{{ l.eleve.sexe }}</span></td>
+      <td>{{ l.heures_absence }}</td>
+      <td>{{ l.heures_justifiees }}</td>
+      <td>{{ l.heures_non_justifiees }}</td>
+      <td><span class="badge {{ 'succes' if l.conduite >= 12 else ('attention' if l.conduite >= 8 else 'danger') }}">{{ l.conduite }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

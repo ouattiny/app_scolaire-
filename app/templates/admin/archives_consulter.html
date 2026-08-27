@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titre %}Archive {{ annee_scolaire }}{% endblock %}
+{% block contenu %}
+<h1>Archive — {{ annee_scolaire }}</h1>
+
+{% if classes_annee %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Classes et élèves de cette année</h2></div>
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Classe</th><th>Effectif</th><th style="text-align:right;">Action</th></tr>
+    {% for c in classes_annee %}
+    <tr>
+      <td style="font-weight:600;">{{ c.nom }}</td>
+      <td>{{ c.effectif }}</td>
+      <td style="text-align:right;"><a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" href="{{ url_for('archives.eleves_classe', annee_scolaire=annee_scolaire, classe_id=c.id) }}">Voir les élèves</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p style="padding:16px 18px;"><a class="btn secondaire" href="{{ url_for('archives.paiements_annee', annee_scolaire=annee_scolaire) }}">💳 Historique des paiements de {{ annee_scolaire }}</a></p>
+</div>
+{% endif %}
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Listes de classe</h2></div>
+  {% if not listes %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucune liste archivée</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Classe</th><th style="text-align:right;">Action</th></tr>
+    {% for l in listes %}
+    <tr>
+      <td style="font-weight:600;">{{ l.classe_nom }}</td>
+      <td style="text-align:right;"><a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" target="_blank" href="{{ url_for('archives.document', document_id=l.id) }}">Voir / Imprimer</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Bulletins</h2></div>
+  <div style="padding:0 18px;">
+    <form class="inline" method="get" style="margin:14px 0; padding:0; border:none; box-shadow:none;">
+      <div>
+        <label>Filtrer par classe</label>
+        <select name="classe" onchange="this.form.submit()">
+          <option value="">Toutes les classes</option>
+          {% for c in classes %}
+          <option value="{{ c }}" {{ "selected" if classe_filtre == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  {% if not bulletins %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucun bulletin archivé</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Classe</th><th>Élève</th><th>Trimestre</th><th style="text-align:right;">Action</th></tr>
+    {% for b in bulletins %}
+    <tr>
+      <td>{{ b.classe_nom }}</td>
+      <td style="font-weight:600;">{{ b.eleve_nom }}</td>
+      <td>{{ libelle_trimestre(b.trimestre_numero) }}</td>
+      <td style="text-align:right;"><a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" target="_blank" href="{{ url_for('archives.document', document_id=b.id) }}">Voir / Imprimer</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+{% if session.get('role') == 'admin' %}
+<div class="panneau" style="border-left:4px solid var(--danger);">
+  <div class="panneau-entete"><h2>Supprimer cette archive</h2></div>
+  <form method="post" action="{{ url_for('archives.supprimer', annee_scolaire=annee_scolaire) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="danger" onclick="return confirm('Supprimer définitivement l\'archive {{ annee_scolaire }} ?');">
+      Supprimer l'archive {{ annee_scolaire }}
+    </button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

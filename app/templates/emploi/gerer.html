@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titre %}Emploi du temps{% endblock %}
+{% block contenu %}
+<h1>Emploi du temps</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🏫</div>
+    <div class="etat-vide-titre">Aucune classe créée</div>
+    <div class="etat-vide-texte">Créez d'abord une classe pour lui associer un emploi du temps.</div>
+  </div>
+</div>
+{% else %}
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Planning — {{ classe_choisie.nom }}</h2></div>
+
+  {% set a_des_creneaux = creneaux_par_jour.values() | map('length') | sum > 0 %}
+
+  {% if not a_des_creneaux %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗓</div>
+    <div class="etat-vide-titre">Aucun créneau planifié</div>
+    <div class="etat-vide-texte">Ajoutez le premier créneau de {{ classe_choisie.nom }} ci-dessous.</div>
+  </div>
+  {% else %}
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    {% for jour in jours %}
+    {% if creneaux_par_jour[jour] %}
+    <div>
+      <div style="font-family:var(--pol-affichage); font-weight:700; font-size:12.5px; color:var(--vert-fonce); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">{{ jour }}</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        {% for c in creneaux_par_jour[jour] %}
+        <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--fond-alt); border-radius:var(--rayon-sm); flex-wrap:wrap;">
+          <span class="badge info" style="font-variant-numeric:tabular-nums;">{{ c.heure_debut }} – {{ c.heure_fin }}</span>
+          <span style="font-weight:600; flex:1; min-width:120px;">{{ c.matiere.nom }}</span>
+          <span style="color:var(--texte-att); font-size:13px;">{{ c.professeur.nom_complet() }}</span>
+          <form method="post" action="{{ url_for('emploi.supprimer', creneau_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger" style="padding:5px 10px; font-size:11.5px;" onclick="return confirm('Supprimer ce créneau ?');">Supprimer</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Ajouter un créneau</h2></div>
+  {% if not affectations %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Aucune affectation disponible</div>
+    <div class="etat-vide-texte">Affectez d'abord des matières/professeurs à cette classe (page Affectations).</div>
+  </div>
+  {% else %}
+  <form class="inline" method="post" action="{{ url_for('emploi.ajouter') }}" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="classe_id" value="{{ classe_choisie.id }}">
+    <div>
+      <label for="jour">Jour</label>
+      <select id="jour" name="jour">
+        {% for jour in jours %}<option value="{{ jour }}">{{ jour }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label for="heure_debut">Heure de début</label><input id="heure_debut" type="time" name="heure_debut" required></div>
+    <div><label for="heure_fin">Heure de fin</label><input id="heure_fin" type="time" name="heure_fin" required></div>
+    <div>
+      <label for="affectation_id">Matière / Professeur</label>
+      <select id="affectation_id" name="affectation_id" required>
+        {% for a in affectations %}
+        <option value="{{ a.id }}">{{ a.matiere.nom }} — {{ a.professeur.nom_complet() }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="accent">Ajouter le créneau</button>
+  </form>
+  {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

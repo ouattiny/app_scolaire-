@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E7C4A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>{{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire" }} — VIEW</title>
+  <link rel="manifest" href="{{ url_for('view.manifest') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='view/icons/icon-192.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='view/app.css') }}">
+</head>
+<body>
+  <!-- Bandeau d'installation : les navigateurs récents (Chrome Android
+       notamment) ne proposent plus l'installation automatiquement même
+       quand l'appli est installable — il faut un bouton explicite qui
+       déclenche l'événement `beforeinstallprompt` (voir app.js). Placé
+       hors de #ecran-connexion et #app pour rester visible quel que soit
+       l'écran affiché : l'installabilité ne dépend pas d'être connecté. -->
+  <div id="bandeau-installation" class="bandeau-installation" hidden>
+    <span>Installer l'application sur cet écran d'accueil</span>
+    <div class="bandeau-installation-boutons">
+      <button id="bouton-installer" type="button">Installer</button>
+      <button id="bouton-ignorer-install" type="button" aria-label="Ignorer">✕</button>
+    </div>
+  </div>
+
+  <!-- Toute la navigation entre écrans se fait en JS (voir app.js) : ce
+       shell ne contient que les conteneurs, jamais de contenu figé, pour
+       que le nom/logo de l'établissement et les données affichées
+       viennent toujours du serveur, jamais du code. -->
+  <div id="ecran-connexion" class="ecran ecran-connexion" hidden>
+    <div class="carte-connexion">
+      {% if etablissement_app and etablissement_app.logo_path %}
+      <img id="logo-connexion" class="logo-etab" src="{{ etablissement_app.logo_path }}" alt="">
+      {% else %}
+      <img id="logo-connexion" class="logo-etab" alt="" hidden>
+      {% endif %}
+      <h1 id="nom-etab-connexion">{{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire" }}</h1>
+      <p class="sous-titre">Gestion Scolaire VIEW</p>
+      <form id="formulaire-connexion" autocomplete="on">
+        <label for="champ-identifiant">Identifiant</label>
+        <input id="champ-identifiant" name="identifiant" type="text" required autofocus autocomplete="username">
+        <label for="champ-mot-de-passe">Mot de passe</label>
+        <input id="champ-mot-de-passe" name="mot_de_passe" type="password" required autocomplete="current-password">
+        <button type="submit" id="bouton-connexion">Se connecter</button>
+        <p id="erreur-connexion" class="message-erreur" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="entete">
+      <div class="entete-etab">
+        <span id="entete-nom-etab">{{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire" }}</span>
+        <span id="bandeau-hors-ligne" class="bandeau-hors-ligne" hidden>Hors connexion</span>
+      </div>
+      <button id="bouton-profil" class="bouton-avatar" aria-label="Mon profil"></button>
+    </header>
+
+    <main id="contenu" class="contenu"></main>
+
+    <nav class="nav-bas">
+      <button class="onglet" data-ecran="accueil" aria-label="Accueil">
+        <svg viewBox="0 0 24 24"><path d="M4 12 12 4l8 8M6 10v9h5v-6h2v6h5v-9"/></svg>
+        <span>Accueil</span>
+      </button>
+      <button class="onglet" data-ecran="classes" aria-label="Mes classes">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+        <span>Classes</span>
+      </button>
+      <button class="onglet" data-ecran="pointage" aria-label="Pointage">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>
+        <span>Pointage</span>
+      </button>
+      <button class="onglet" data-ecran="profil" aria-label="Mon profil">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.4-4 4-6 7.5-6s6.1 2 7.5 6"/></svg>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="zone-toast" class="zone-toast" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='view/app.js') }}"></script>
+</body>
+</html>

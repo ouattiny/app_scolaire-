@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titre %}Vérification des moyennes{% endblock %}
+{% block contenu %}
+<h1>Vérification des moyennes</h1>
+<p class="sous-titre">Fiche de contrôle imprimable, matière par matière, pour vérifier la saisie avant l'édition des bulletins.</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie or not trimestre_choisi %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Configuration requise</div>
+    <div class="etat-vide-texte">Créez d'abord une classe et un trimestre (page Calendrier).</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="display:flex; flex-direction:column; gap:12px;">
+  <div style="font-weight:700; font-family:var(--pol-affichage); color:var(--encre);">{{ classe_choisie.nom }} — {{ libelle_trimestre(trimestre_choisi.numero) }}</div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a class="btn accent" target="_blank"
+       href="{{ url_for('admin.verification_moyennes_imprimer', classe_id=classe_choisie.id, trimestre_id=trimestre_choisi.id) }}">
+      🖨 Imprimer la fiche du {{ libelle_trimestre(trimestre_choisi.numero)|lower }}
+    </a>
+    {% if trimestre_choisi.numero == 3 %}
+    <a class="btn secondaire" target="_blank"
+       href="{{ url_for('admin.verification_moyenne_annuelle_imprimer', classe_id=classe_choisie.id, annee_scolaire=trimestre_choisi.annee_scolaire) }}">
+      🖨 Imprimer la fiche de moyenne générale annuelle
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Assiduité &amp; conduite — {{ classe.nom }} — T{{ trimestre.numero }}</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 20px; background: #ccc; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 15mm; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 2px; }
+  .sous-titre { text-align: center; font-size: 13px; color: #444; margin-bottom: 4px; }
+  .formule { text-align: center; font-size: 11px; color: #777; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+  th { background: #e4e4e4; }
+  td.centre, th.centre { text-align: center; }
+  .no-print { text-align: center; margin-bottom: 12px; }
+  .no-print button { padding: 8px 18px; font-size: 13px; cursor: pointer; background: #1a3a6b; color: #fff; border: none; border-radius: 4px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { margin: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Imprimer / Exporter en PDF</button></div>
+<div class="page">
+  <h1>{{ etablissement.nom if etablissement else "" }}</h1>
+  <div class="sous-titre">
+    Assiduité &amp; conduite — Classe : {{ classe.nom }} —
+    Trimestre {{ trimestre.numero }} ({{ trimestre.annee_scolaire }})
+  </div>
+  <div class="formule">Conduite = 16 − ((heures d'absence − heures justifiées) / 3)</div>
+  <table>
+    <tr>
+      <th>Matricule</th>
+      <th>Nom</th>
+      <th>Prénoms</th>
+      <th class="centre">Sexe</th>
+      <th class="centre">Heures d'absence</th>
+      <th class="centre">Justifiées</th>
+      <th class="centre">Non justifiées</th>
+      <th class="centre">Conduite /16</th>
+    </tr>
+    {% for l in lignes %}
+    <tr>
+      <td>{{ l.eleve.matricule }}</td>
+      <td>{{ l.eleve.nom }}</td>
+      <td>{{ l.eleve.prenoms }}</td>
+      <td class="centre">{{ l.eleve.sexe }}</td>
+      <td class="centre">{{ l.heures_absence }}</td>
+      <td class="centre">{{ l.heures_justifiees }}</td>
+      <td class="centre">{{ l.heures_non_justifiees }}</td>
+      <td class="centre">{{ l.conduite }}</td>
+    </tr>
+    {% endfor %}
+    {% if not lignes %}
+    <tr><td colspan="8" style="text-align:center; color:#777;">Aucun élève dans cette classe.</td></tr>
+    {% endif %}
+  </table>
+</div>
+</body>
+</html>

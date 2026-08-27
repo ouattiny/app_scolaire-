@@ -1,0 +1,63 @@
+# Blueprint Render — déploiement en un clic depuis GitHub.
+# Voir "Déploiement sur Render" dans README.md pour la marche à suivre.
+#
+# ⚠️ Persistance des données : sans base PostgreSQL reliée (voir plus
+# bas), l'application retombe sur SQLite (fichier local) et les photos
+# uploadées restent sur le disque du service — or le disque d'un
+# service web Render standard est ÉPHÉMÈRE : tout est perdu à chaque
+# redéploiement ou redémarrage. Pour un usage réel (pas seulement une
+# démonstration), relie une base PostgreSQL (section "databases"
+# ci-dessous, à décommenter) ou ajoute un disque persistant Render.
+
+services:
+  - type: web
+    name: gestion-scolaire
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "waitress-serve --host=0.0.0.0 --port=$PORT wsgi:application"
+    healthCheckPath: /
+    # Pour conserver les photos uploadées (élèves, logo) entre les
+    # redéploiements sans passer par un stockage externe, un disque
+    # persistant Render peut être monté ici — mais cette fonctionnalité
+    # exige un plan payant (indisponible sur le plan free) :
+    # disk:
+    #   name: uploads
+    #   mountPath: /opt/render/project/src/app/static/uploads
+    #   sizeGB: 1
+    envVars:
+      # Générée automatiquement par Render à la création du service —
+      # jamais stockée dans ce fichier ni dans le dépôt.
+      - key: SECRET_KEY
+        generateValue: true
+      # Render sert toujours l'application en HTTPS : on peut donc
+      # activer sans risque la redirection forcée et le cookie de
+      # session "Secure".
+      - key: FORCE_HTTPS
+        value: "true"
+      # Laissée à renseigner manuellement dans le tableau de bord Render
+      # (Environment) si tu relies une base PostgreSQL existante, ou
+      # décommente le bloc "databases" ci-dessous pour que Render la
+      # crée et la relie automatiquement. Sans valeur : l'application
+      # utilise SQLite (voir l'avertissement de persistance ci-dessus).
+      - key: DATABASE_URL
+        sync: false
+
+# Décommente ce bloc pour que Render crée une base PostgreSQL et la
+# relie automatiquement au service ci-dessus (remplace alors le
+# "sync: false" de DATABASE_URL par les 3 lignes en commentaire juste
+# en dessous). Le plan gratuit PostgreSQL de Render est limité à une
+# seule base par espace de travail et expire au bout de 90 jours
+# (vérifie l'offre en cours sur render.com au moment du déploiement) —
+# passe alors le champ "plan" ci-dessous à un plan payant pour un usage
+# réel et durable.
+#
+# databases:
+#   - name: gestion-scolaire-db
+#     plan: free
+#
+# Puis, dans services -> envVars, remplace la ligne DATABASE_URL par :
+#   - key: DATABASE_URL
+#     fromDatabase:
+#       name: gestion-scolaire-db
+#       property: connectionString

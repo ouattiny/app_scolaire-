@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titre %}Élèves{% endblock %}
+{% block contenu %}
+<h1>Élèves</h1>
+<p class="sous-titre">Consultation en lecture seule.</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        <option value="">Toutes les classes</option>
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_id == c.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="flex:1; min-width:220px;">
+      <label for="q">Rechercher</label>
+      <input id="q" type="text" name="q" value="{{ recherche }}" placeholder="Nom, prénom ou matricule">
+    </div>
+    <button type="submit">🔍 Filtrer</button>
+  </form>
+</div>
+
+{% if not eleves %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🎓</div>
+    <div class="etat-vide-titre">Aucun élève ne correspond à ce filtre</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Matricule</th><th>Nom</th><th>Prénoms</th><th>Sexe</th><th>Classe</th><th>Contact parent</th></tr>
+    {% for e in eleves %}
+    <tr>
+      <td style="color:var(--texte-att); font-variant-numeric:tabular-nums;">{{ e.matricule }}</td>
+      <td style="font-weight:600;">{{ e.nom }}</td>
+      <td>{{ e.prenoms }}</td>
+      <td><span class="badge {{ 'info' if e.sexe == 'M' else 'attention' }}">{{ e.sexe }}</span></td>
+      <td>{{ e.classe.nom }}</td>
+      <td style="font-size:12px;">
+        {% if e.contacts_parents %}
+          {% for c in e.contacts_parents %}{{ c.fonction }} : {{ c.telephone }}<br>{% endfor %}
+        {% else %}
+          <span class="badge danger">Aucun</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; flex-wrap:wrap; gap:10px;">
+  <p style="font-size:13px; color:var(--texte-att); margin:0;">
+    {{ pagination.total }} élève(s) au total
+    {% if pagination.pages > 1 %} — page {{ pagination.page }} / {{ pagination.pages }}{% endif %}
+  </p>
+  {% if pagination.pages > 1 %}
+  <p style="margin:0;">
+    {% if pagination.has_prev %}
+    <a class="btn secondaire" href="{{ url_for('secretariat.eleves', page=pagination.prev_num, classe_id=classe_id, q=recherche) }}">← Précédent</a>
+    {% endif %}
+    {% if pagination.has_next %}
+    <a class="btn secondaire" href="{{ url_for('secretariat.eleves', page=pagination.next_num, classe_id=classe_id, q=recherche) }}">Suivant →</a>
+    {% endif %}
+  </p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

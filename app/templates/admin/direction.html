@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titre %}Direction{% endblock %}
+{% block contenu %}
+<h1>Portail Direction</h1>
+
+<form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label for="nom">Nom</label><input id="nom" name="nom" required></div>
+  <div><label for="role">Fonction</label>
+    <select id="role" name="role" required>
+      {% for cle, libelle in roles.items() %}
+      <option value="{{ cle }}">{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div><label for="identifiant">Identifiant de connexion</label><input id="identifiant" name="identifiant" required></div>
+  <div><label for="mot_de_passe">Mot de passe</label><input id="mot_de_passe" name="mot_de_passe" type="password" required></div>
+  <button type="submit">Créer</button>
+</form>
+
+{% if not comptes %}
+<p>Aucun compte Direction créé pour l'instant.</p>
+{% else %}
+{% for c in comptes %}
+<form id="form-dir-{{ c.id }}" method="post" action="{{ url_for('admin.modifier_direction', utilisateur_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+{% endfor %}
+<table class="data">
+  <tr><th>Nom</th><th>Fonction</th><th>Identifiant</th><th>Compte</th><th></th></tr>
+  {% for c in comptes %}
+  <tr>
+    <td><input type="text" name="nom" value="{{ c.nom or '' }}" form="form-dir-{{ c.id }}" style="width:140px;"></td>
+    <td>
+      <select name="role" form="form-dir-{{ c.id }}">
+        {% for cle, libelle in roles.items() %}
+        <option value="{{ cle }}" {{ "selected" if c.role == cle }}>{{ libelle }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>{{ c.identifiant }}</td>
+    <td style="font-size:12px;">
+      {% if c.actif %}
+        <span class="badge succes">Actif</span>
+      {% else %}
+        <span class="badge danger">Désactivé</span>
+      {% endif %}
+      <div style="color:var(--texte-att); margin-top:4px; white-space:nowrap;">
+        {% if c.derniere_connexion_reussie %}
+          Dernier accès : {{ c.derniere_connexion_reussie.strftime("%d/%m/%Y %H:%M") }}
+        {% else %}
+          Jamais connecté
+        {% endif %}
+      </div>
+    </td>
+    <td>
+      <button type="submit" form="form-dir-{{ c.id }}">Enregistrer</button>
+      <button type="button" onclick="document.getElementById('bloc-id-{{ c.id }}').classList.toggle('cache')">Identifiants</button>
+      <form method="post" action="{{ url_for('admin.basculer_actif_direction', utilisateur_id=c.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if c.actif %}
+        <button type="submit" onclick="return confirm('Désactiver ce compte ? {{ c.nom_affiche() }} ne pourra plus se connecter.');">Désactiver</button>
+        {% else %}
+        <button type="submit">Réactiver</button>
+        {% endif %}
+      </form>
+      <form method="post" action="{{ url_for('admin.supprimer_direction', utilisateur_id=c.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" onclick="return confirm('Supprimer ce compte ?');">Supprimer</button>
+      </form>
+    </td>
+  </tr>
+  <tr id="bloc-id-{{ c.id }}" class="cache">
+    <td colspan="5" style="background:#fafbf9;">
+      <form class="inline" method="post" action="{{ url_for('admin.reinitialiser_identifiants_direction', utilisateur_id=c.id) }}" style="margin:6px 0;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div><label for="identifiant-{{ c.id }}">Nouvel identifiant</label><input id="identifiant-{{ c.id }}" type="text" name="identifiant" placeholder="laisser vide pour ne pas changer"></div>
+        <div><label for="mot_de_passe-{{ c.id }}">Nouveau mot de passe</label><input id="mot_de_passe-{{ c.id }}" type="password" name="mot_de_passe" placeholder="laisser vide pour ne pas changer"></div>
+        <button type="submit">Mettre à jour les identifiants</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+<style>.cache { display: none; }</style>
+{% endblock %}

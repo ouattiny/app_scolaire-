@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titre %}Contact Parents{% endblock %}
+{% block contenu %}
+<h1>Contact Parents</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🏫</div>
+    <div class="etat-vide-titre">Aucune classe créée</div>
+  </div>
+</div>
+{% else %}
+
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+  <div style="font-weight:700; font-family:var(--pol-affichage); color:var(--encre);">{{ classe_choisie.nom }}</div>
+  <a class="btn secondaire" target="_blank" href="{{ url_for('admin.contacts_imprimer', classe_id=classe_choisie.id) }}">🖨 Imprimer cette liste</a>
+</div>
+
+{% if session.get('role') == 'admin' %}
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter un contact
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="eleve_id">Élève</label>
+      <select id="eleve_id" name="eleve_id" required>
+        {% for e in eleves %}<option value="{{ e.id }}">{{ e.nom_complet() }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label for="nom_prenom">Nom et prénom du parent</label><input id="nom_prenom" name="nom_prenom" required></div>
+    <div><label for="fonction">Fonction</label>
+      <select id="fonction" name="fonction">
+        <option value="Mère">Mère</option>
+        <option value="Père">Père</option>
+        <option value="Tuteur">Tuteur</option>
+        <option value="Autre">Autre</option>
+      </select>
+    </div>
+    <div><label for="telephone">Numéro de téléphone</label><input id="telephone" name="telephone" required></div>
+    <button type="submit" class="accent">Enregistrer</button>
+  </form>
+</details>
+{% endif %}
+
+{% if session.get('role') == 'admin' %}
+  {% for e in eleves %}
+    {% for c in e.contacts_parents %}
+    <form id="form-contact-{{ c.id }}" method="post" action="{{ url_for('admin.modifier_contact', contact_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Élève</th><th>Nom et prénom du parent</th><th>Fonction</th><th>Téléphone</th>{% if session.get('role') == 'admin' %}<th style="text-align:right;">Actions</th>{% endif %}</tr>
+    {% for e in eleves %}
+      {% if not e.contacts_parents %}
+      <tr><td style="font-weight:600;">{{ e.nom_complet() }}</td><td colspan="3"><span class="badge danger">Aucun contact enregistré</span></td>{% if session.get('role') == 'admin' %}<td></td>{% endif %}</tr>
+      {% endif %}
+      {% for c in e.contacts_parents %}
+      <tr>
+        <td style="font-weight:600;">{{ e.nom_complet() }}</td>
+        {% if session.get('role') == 'admin' %}
+        <td><input type="text" name="nom_prenom" value="{{ c.nom_prenom }}" form="form-contact-{{ c.id }}" style="width:150px;"></td>
+        <td>
+          <select name="fonction" form="form-contact-{{ c.id }}">
+            {% for f in ["Mère", "Père", "Tuteur", "Autre"] %}
+            <option value="{{ f }}" {{ "selected" if c.fonction == f }}>{{ f }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input type="text" name="telephone" value="{{ c.telephone }}" form="form-contact-{{ c.id }}" style="width:120px;"></td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button type="submit" class="secondaire" style="padding:6px 10px; font-size:12px;" form="form-contact-{{ c.id }}">Enregistrer</button>
+          <form method="post" action="{{ url_for('admin.supprimer_contact', contact_id=c.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger" style="padding:6px 10px; font-size:12px;" onclick="return confirm('Supprimer ce contact ?');">Supprimer</button>
+          </form>
+        </td>
+        {% else %}
+        <td>{{ c.nom_prenom }}</td>
+        <td>{{ c.fonction }}</td>
+        <td>{{ c.telephone }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

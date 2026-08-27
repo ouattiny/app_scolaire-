@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titre %}Professeurs{% endblock %}
+{% block contenu %}
+<h1>Professeurs</h1>
+<p class="sous-titre">Consultation en lecture seule.</p>
+
+{% if not professeurs %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🧑‍🏫</div>
+    <div class="etat-vide-titre">Aucun professeur enregistré pour l'instant</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Nom</th><th>Prénoms</th></tr>
+    {% for p in professeurs %}
+    <tr>
+      <td style="font-weight:600;">{{ p.nom }}</td>
+      <td>{{ p.prenoms or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

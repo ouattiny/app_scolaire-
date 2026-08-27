@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titre %}Bulletins{% endblock %}
+{% block contenu %}
+<h1>Consulter les bulletins</h1>
+<p class="sous-titre">Consultation en lecture seule.</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🏫</div>
+    <div class="etat-vide-titre">Aucune classe configurée</div>
+  </div>
+</div>
+{% elif not trimestres %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucun trimestre configuré</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden; margin-top:16px;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Matricule</th><th>Nom &amp; prénoms</th><th>Bulletins</th></tr>
+    {% for e in eleves %}
+    <tr>
+      <td style="color:var(--texte-att); font-variant-numeric:tabular-nums;">{{ e.matricule }}</td>
+      <td style="font-weight:600;">{{ e.nom }} {{ e.prenoms }}</td>
+      <td>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        {% for t in trimestres %}
+        <a class="btn secondaire" style="padding:6px 12px; font-size:12.5px;" href="{{ url_for('bulletin.previsualiser', eleve_id=e.id, trimestre_id=t.id) }}" target="_blank">{{ libelle_trimestre(t.numero) }}</a>
+        {% endfor %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

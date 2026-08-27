@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques{% endblock %}
+{% block contenu %}
+<h1>Statistiques par classe</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not trimestres %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucun trimestre n'est encore configuré</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden; margin-top:16px;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr>
+      <th>Classe</th><th>Effectif</th><th>Moyenne générale</th>
+      <th>Moy. min</th><th>Moy. max</th><th>Admis (≥10/20)</th><th>Taux de réussite</th>
+    </tr>
+    {% for l in lignes %}
+    <tr>
+      <td style="font-weight:600;">{{ l.classe.nom }}</td>
+      <td>{{ l.effectif }}</td>
+      <td>{{ l.moyenne_generale }}</td>
+      <td>{{ l.moyenne_min }}</td>
+      <td>{{ l.moyenne_max }}</td>
+      <td>{{ l.admis }} / {{ l.effectif }}</td>
+      <td><span class="badge {{ 'succes' if l.taux_reussite >= 50 else 'danger' }}">{{ l.taux_reussite }} %</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

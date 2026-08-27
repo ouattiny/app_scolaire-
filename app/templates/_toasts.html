@@ -1,0 +1,10 @@
+<div class="toast-conteneur" id="toast-conteneur">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for categorie, message in messages %}
+      <div class="toast toast-{{ categorie }}">
+        <span>{{ message }}</span>
+        <button type="button" class="toast-fermer" onclick="this.parentElement.remove()" aria-label="Fermer">×</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>

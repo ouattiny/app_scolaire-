@@ -1,0 +1,256 @@
+/*
+  Palette et typographie IDENTIQUES à l'application ADMIN
+  (app/static/style.css) — c'est une exigence fonctionnelle, pas
+  esthétique : la section 7 du cahier des charges demande que
+  l'application mobile porte la MÊME identité que l'ADMIN, pas une
+  identité concurrente. Ce qui change ici, c'est la mise en page :
+  pensée mobile, navigation par onglets en bas, cartes tactiles larges,
+  et un signe distinctif propre au VIEW — l'anneau de progression des
+  notes saisies, et le "stepper" de saisie rapide à un doigt.
+*/
+:root {
+  --vert: #0E7C4A;
+  --vert-fonce: #0B5F39;
+  --vert-clair: #E7F4EC;
+  --orange: #E8720C;
+  --orange-fonce: #C25E08;
+  --orange-clair: #FDEEDD;
+
+  --encre: #16241E;
+  --texte: #33413C;
+  --texte-att: #6B7670;
+  --surface: #FFFFFF;
+  --fond: #F4F6F4;
+  --fond-alt: #EEF1EE;
+  --bordure: #E1E5E1;
+  --bordure-forte: #C9D0C9;
+
+  --succes: #0E7C4A;
+  --succes-fond: #E7F4EC;
+  --danger: #B3261E;
+  --danger-fond: #FBEAE9;
+  --attention: #9A6300;
+  --attention-fond: #FBF1DC;
+
+  --rayon-sm: 8px;
+  --rayon: 14px;
+  --rayon-lg: 20px;
+  --ombre: 0 2px 14px rgba(20, 30, 24, 0.08);
+  --ombre-forte: 0 12px 32px rgba(20, 30, 24, 0.16);
+
+  --pol-affichage: "Space Grotesk", "Inter", "Segoe UI", Arial, sans-serif;
+  --pol-texte: "Inter", "Segoe UI", Arial, sans-serif;
+
+  --barre-bas: 68px;
+  --zone-sure-bas: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--pol-texte);
+  color: var(--texte);
+  background: var(--fond);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+h1, h2, h3, .chiffre { font-family: var(--pol-affichage); color: var(--encre); }
+button { font-family: inherit; }
+
+/* ------------------------------ Bandeau d'installation ---------------------- */
+.bandeau-installation {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top));
+  background: var(--encre); color: #fff; font-size: 13px; font-weight: 600;
+}
+.bandeau-installation-boutons { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.bandeau-installation-boutons #bouton-installer {
+  background: var(--vert); color: #fff; border: none; border-radius: 999px;
+  padding: 7px 14px; font-size: 12.5px; font-weight: 700;
+}
+.bandeau-installation-boutons #bouton-ignorer-install {
+  background: none; border: none; color: rgba(255,255,255,.7); font-size: 15px; padding: 4px;
+}
+
+/* ------------------------------- Connexion ------------------------------- */
+.ecran-connexion {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, var(--vert-clair), transparent),
+    var(--fond);
+}
+.carte-connexion {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border-radius: var(--rayon-lg);
+  box-shadow: var(--ombre-forte);
+  padding: 32px 26px 26px;
+  text-align: center;
+}
+.logo-etab { height: 56px; margin: 0 auto 14px; display: block; }
+.carte-connexion h1 { font-size: 20px; margin: 0 0 2px; }
+.sous-titre { color: var(--texte-att); font-size: 13px; margin: 0 0 22px; }
+.carte-connexion label { display: block; text-align: left; font-size: 13px; font-weight: 600; color: var(--texte); margin: 14px 0 6px; }
+.carte-connexion input {
+  width: 100%; padding: 13px 14px; border: 1.5px solid var(--bordure-forte);
+  border-radius: var(--rayon-sm); font-size: 16px; background: var(--fond-alt);
+}
+.carte-connexion input:focus { outline: none; border-color: var(--vert); background: var(--surface); }
+#bouton-connexion {
+  width: 100%; margin-top: 22px; padding: 14px; border: none; border-radius: var(--rayon-sm);
+  background: var(--vert); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+#bouton-connexion:active { background: var(--vert-fonce); }
+#bouton-connexion:disabled { opacity: .55; }
+.message-erreur { color: var(--danger); background: var(--danger-fond); border-radius: var(--rayon-sm); padding: 10px 12px; font-size: 13.5px; margin-top: 14px; text-align: left; }
+
+/* --------------------------------- Coquille -------------------------------- */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.entete {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: var(--vert); color: #fff;
+}
+.entete-etab { display: flex; flex-direction: column; gap: 2px; }
+#entete-nom-etab { font-family: var(--pol-affichage); font-weight: 600; font-size: 15px; }
+.bandeau-hors-ligne { font-size: 11.5px; background: rgba(255,255,255,.18); padding: 2px 8px; border-radius: 999px; width: fit-content; }
+.bouton-avatar {
+  width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.22);
+  color: #fff; font-weight: 700; font-family: var(--pol-affichage);
+}
+
+.contenu { flex: 1; padding: 16px 16px calc(var(--barre-bas) + var(--zone-sure-bas) + 24px); max-width: 560px; margin: 0 auto; width: 100%; }
+
+.nav-bas {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+  display: flex; background: var(--surface); border-top: 1px solid var(--bordure);
+  padding-bottom: var(--zone-sure-bas);
+  box-shadow: 0 -2px 14px rgba(20,30,24,.06);
+}
+.onglet {
+  flex: 1; border: none; background: none; padding: 9px 4px 8px; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; color: var(--texte-att); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.onglet svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.onglet.actif { color: var(--vert); }
+
+/* ---------------------------------- Écrans --------------------------------- */
+.titre-ecran { font-size: 21px; margin: 4px 0 16px; }
+.sous-titre-ecran { color: var(--texte-att); font-size: 13.5px; margin: -12px 0 18px; }
+
+.carte {
+  background: var(--surface); border-radius: var(--rayon); box-shadow: var(--ombre);
+  padding: 16px; margin-bottom: 12px;
+}
+.carte-tactile { cursor: pointer; }
+.carte-tactile:active { background: var(--fond-alt); }
+
+.ligne-carte { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ligne-carte-titre { font-family: var(--pol-affichage); font-weight: 600; font-size: 16px; color: var(--encre); }
+.ligne-carte-sous { color: var(--texte-att); font-size: 13px; margin-top: 2px; }
+
+.chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.chip-vert { background: var(--vert-clair); color: var(--vert-fonce); }
+.chip-orange { background: var(--orange-clair); color: var(--orange-fonce); }
+.chip-neutre { background: var(--fond-alt); color: var(--texte-att); }
+
+/* Signature du VIEW : anneau de progression des notes/pointages saisis. */
+.anneau { --valeur: 0; --taille: 46px; width: var(--taille); height: var(--taille); border-radius: 50%; flex-shrink: 0;
+  background: conic-gradient(var(--vert) calc(var(--valeur) * 1%), var(--bordure) 0);
+  display: flex; align-items: center; justify-content: center;
+}
+.anneau::after { content: ""; width: 76%; height: 76%; border-radius: 50%; background: var(--surface); }
+.anneau-texte { position: relative; font-size: 11.5px; font-weight: 700; color: var(--encre); margin-left: calc(var(--taille) * -1); width: var(--taille); text-align: center; pointer-events: none; }
+
+.grille-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.action-rapide {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px;
+  border-radius: var(--rayon); background: var(--surface); box-shadow: var(--ombre); border: none; text-align: left; cursor: pointer;
+}
+.action-rapide svg { width: 22px; height: 22px; stroke: var(--vert); fill: none; stroke-width: 1.8; }
+.action-rapide span { font-family: var(--pol-affichage); font-weight: 600; font-size: 14px; color: var(--encre); }
+
+/* ---------------------------- Saisie des notes ---------------------------- */
+.barre-progres-notes { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.eleve-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 4px; border-bottom: 1px solid var(--bordure);
+}
+.eleve-note:last-child { border-bottom: none; }
+.eleve-nom { font-weight: 600; font-size: 14.5px; color: var(--encre); }
+.eleve-nom small { display: block; font-weight: 400; color: var(--texte-att); font-size: 12px; }
+.stepper-note { display: flex; align-items: center; gap: 8px; }
+.stepper-bouton {
+  width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--bordure-forte); background: var(--surface);
+  font-size: 18px; font-weight: 700; color: var(--vert); display: flex; align-items: center; justify-content: center;
+}
+.stepper-bouton:active { background: var(--vert-clair); }
+.valeur-note {
+  width: 46px; height: 34px; border: 1.5px solid var(--bordure-forte); border-radius: var(--rayon-sm);
+  text-align: center; font-size: 16px; font-weight: 700; font-family: var(--pol-affichage); color: var(--encre); background: var(--fond-alt);
+}
+.valeur-note.vide { color: var(--texte-att); font-weight: 400; }
+.valeur-note.erreur { border-color: var(--danger); background: var(--danger-fond); color: var(--danger); }
+.puces-rapides { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.puce-rapide { border: 1px solid var(--bordure-forte); background: var(--fond-alt); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; color: var(--texte); }
+
+.barre-enregistrer {
+  position: sticky; bottom: calc(var(--barre-bas) + var(--zone-sure-bas) + 10px); z-index: 4;
+  display: flex; justify-content: center; margin-top: 14px;
+}
+.bouton-principal {
+  padding: 13px 26px; border: none; border-radius: 999px; background: var(--vert); color: #fff;
+  font-size: 15px; font-weight: 700; box-shadow: var(--ombre-forte); cursor: pointer;
+}
+.bouton-principal:active { background: var(--vert-fonce); }
+.bouton-principal:disabled { opacity: .55; }
+.bouton-secondaire {
+  padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--bordure-forte); background: var(--surface);
+  color: var(--texte); font-weight: 600; font-size: 13.5px; cursor: pointer;
+}
+.lien-retour { color: var(--vert-fonce); font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; background: none; border: none; padding: 0; cursor: pointer; }
+
+/* ------------------------------- Pointage ------------------------------- */
+.trois-etats { display: flex; gap: 6px; }
+.etat-bouton {
+  flex: 1; padding: 8px 4px; border-radius: var(--rayon-sm); border: 1.5px solid var(--bordure-forte);
+  background: var(--surface); font-size: 12px; font-weight: 600; color: var(--texte-att); text-align: center;
+}
+.etat-bouton[data-actif="present"] { background: var(--vert-clair); border-color: var(--vert); color: var(--vert-fonce); }
+.etat-bouton[data-actif="absent_justifie"] { background: var(--orange-clair); border-color: var(--orange); color: var(--orange-fonce); }
+.etat-bouton[data-actif="absent_non_justifie"] { background: var(--danger-fond); border-color: var(--danger); color: var(--danger); }
+
+/* --------------------------------- Profil -------------------------------- */
+.avatar-grand { width: 64px; height: 64px; border-radius: 50%; background: var(--vert-clair); color: var(--vert-fonce);
+  display: flex; align-items: center; justify-content: center; font-family: var(--pol-affichage); font-size: 24px; font-weight: 700; margin: 0 auto 10px; }
+.ligne-info { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--bordure); font-size: 14px; }
+.ligne-info:last-child { border-bottom: none; }
+.ligne-info span:first-child { color: var(--texte-att); }
+.bouton-danger { width: 100%; margin-top: 18px; padding: 13px; border-radius: var(--rayon-sm); border: 1.5px solid var(--danger); background: var(--danger-fond); color: var(--danger); font-weight: 700; font-size: 14.5px; }
+
+/* ----------------------------------- États --------------------------------- */
+.etat-vide { text-align: center; padding: 40px 20px; color: var(--texte-att); }
+.etat-vide svg { width: 40px; height: 40px; stroke: var(--bordure-forte); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
+.etat-chargement { text-align: center; padding: 40px; color: var(--texte-att); font-size: 13.5px; }
+
+/* ---------------------------------- Toasts --------------------------------- */
+.zone-toast { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast {
+  pointer-events: auto; max-width: 92%; padding: 11px 16px; border-radius: 999px; background: var(--encre); color: #fff;
+  font-size: 13.5px; font-weight: 600; box-shadow: var(--ombre-forte); animation: toast-entree .18s ease-out;
+}
+.toast.toast-succes { background: var(--vert-fonce); }
+.toast.toast-erreur { background: var(--danger); }
+.toast.toast-attente { background: var(--orange-fonce); }
+@keyframes toast-entree { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

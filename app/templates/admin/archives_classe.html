@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}{{ classe.nom }} — {{ annee_scolaire }}{% endblock %}
+{% block contenu %}
+<h1>{{ classe.nom }} — {{ annee_scolaire }}</h1>
+<p><a class="btn secondaire" href="{{ url_for('archives.consulter', annee_scolaire=annee_scolaire) }}">&larr; Retour à l'archive {{ annee_scolaire }}</a></p>
+
+{% if not eleves %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🎓</div>
+    <div class="etat-vide-titre">Aucun élève enregistré</div>
+    <div class="etat-vide-texte">Aucun élève dans cette classe pour cette année.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Matricule</th><th>Nom</th><th>Prénoms</th><th>Sexe</th></tr>
+    {% for e in eleves %}
+    <tr>
+      <td style="color:var(--texte-att); font-variant-numeric:tabular-nums;">{{ e.matricule }}</td>
+      <td style="font-weight:600;">{{ e.nom }}</td>
+      <td>{{ e.prenoms }}</td>
+      <td><span class="badge {{ 'info' if e.sexe == 'M' else 'attention' }}">{{ e.sexe }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="sous-titre" style="margin-top:10px;">{{ eleves|length }} élève(s).</p>
+{% endif %}
+{% endblock %}

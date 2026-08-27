@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titre %}Classes{% endblock %}
+{% block contenu %}
+<h1>Classes</h1>
+<p class="sous-titre">{{ classes|length }} classe(s){% if trimestre_actif %} — indicateurs du {{ libelle_trimestre(trimestre_actif.numero)|lower }}{% endif %}</p>
+
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter une classe
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="niveau">Niveau</label>
+      <select id="niveau" name="niveau" required>
+        {% for niveau in niveaux %}
+        <option value="{{ niveau.nom }}">{{ "Premier cycle" if niveau.cycle == "premier_cycle" else "Second cycle" }} — {{ niveau.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><label for="nom">Nom de la classe</label><input id="nom" name="nom" placeholder="ex : 3ème A" required></div>
+    <button type="submit" class="accent">Ajouter la classe</button>
+  </form>
+</details>
+
+{% if not classes %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🏫</div>
+    <div class="etat-vide-titre">Aucune classe créée</div>
+    <div class="etat-vide-texte">Ajoutez votre première classe pour commencer.</div>
+  </div>
+</div>
+{% else %}
+{% for c in classes %}
+<form id="form-modif-classe-{{ c.id }}" method="post" action="{{ url_for('admin.modifier_classe', classe_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+{% endfor %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr>
+      <th>Niveau</th><th>Classe</th><th>Effectif</th>
+      {% if trimestre_actif %}<th>Moyenne</th><th>Taux de réussite</th>{% endif %}
+      <th style="text-align:right;">Actions</th>
+    </tr>
+    {% for c in classes %}
+    {% set s = stats_par_classe[c.id] %}
+    <tr>
+      <td>
+        <select name="niveau" form="form-modif-classe-{{ c.id }}" style="width:auto;">
+          {% for niveau in niveaux %}
+          <option value="{{ niveau.nom }}" {{ "selected" if niveau.nom == c.niveau.nom }}>{{ niveau.nom }}</option>
+          {% endfor %}
+        </select>
+      </td>
+      <td><input type="text" name="nom" value="{{ c.nom }}" form="form-modif-classe-{{ c.id }}" style="width:130px;"></td>
+      <td>
+        <a href="{{ url_for('admin.eleves', classe_id=c.id) }}" style="color:var(--texte); font-weight:600; text-decoration:none;">{{ c.effectif }}</a>
+        <span style="color:var(--texte-att); font-size:12px;">({{ s.garcons }} G / {{ s.filles }} F)</span>
+      </td>
+      {% if trimestre_actif %}
+      <td>
+        {% if s.moyenne is not none %}{{ "%.2f"|format(s.moyenne) }}/20{% else %}<span style="color:var(--texte-att);">—</span>{% endif %}
+      </td>
+      <td>
+        {% if s.taux_reussite is not none %}
+          <span class="badge {{ 'succes' if s.taux_reussite >= 50 else 'danger' }}">{{ s.taux_reussite }} %</span>
+        {% else %}<span style="color:var(--texte-att);">—</span>{% endif %}
+      </td>
+      {% endif %}
+      <td style="text-align:right; white-space:nowrap;">
+        <button type="submit" class="secondaire" style="padding:6px 12px; font-size:12px;" form="form-modif-classe-{{ c.id }}">Enregistrer</button>
+        <form method="post" action="{{ url_for('admin.supprimer_classe', classe_id=c.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 12px; font-size:12px;"
+            onclick="return confirm('Supprimer la classe « {{ c.nom }} » ? Impossible si elle contient encore des élèves, affectations, créneaux ou frais de scolarité.');">
+            Supprimer
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

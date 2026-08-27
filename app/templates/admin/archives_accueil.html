@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titre %}Archives{% endblock %}
+{% block contenu %}
+<h1>Archives des années scolaires</h1>
+<p class="sous-titre">Fige les bulletins et listes de classe d'une année avant de démarrer la suivante.</p>
+
+{% if session.get('role') == 'admin' %}
+<div class="panneau">
+  <div class="panneau-entete"><h2>Archiver une année</h2></div>
+  <form class="inline" method="post" action="{{ url_for('archives.archiver') }}" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label>Année scolaire à archiver</label>
+      <select name="annee_scolaire" required>
+        <option value="" disabled selected>-- Choisir --</option>
+        {% for a in annees_disponibles %}
+        <option value="{{ a }}">{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="accent" onclick="return confirm('Archiver cette année ? Un archivage déjà existant pour cette année sera remplacé.');">
+      Archiver cette année
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Années déjà archivées</h2></div>
+  {% if not annees %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗄</div>
+    <div class="etat-vide-titre">Aucune archive pour l'instant</div>
+  </div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Année scolaire</th><th style="text-align:right;">Action</th></tr>
+    {% for a in annees %}
+    <tr>
+      <td style="font-weight:600;">{{ a }}</td>
+      <td style="text-align:right;"><a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" href="{{ url_for('archives.consulter', annee_scolaire=a) }}">Consulter</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

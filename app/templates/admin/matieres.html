@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titre %}Paramètres — Matières{% endblock %}
+{% block contenu %}
+<h1>Matières &amp; coefficients</h1>
+<p class="sous-titre">
+  Liste générale des matières de l'année. Pour activer une matière dans une classe précise et lui
+  affecter un professeur, utilisez la configuration par classe.
+</p>
+<p><a class="btn secondaire" href="{{ url_for('admin.matieres_par_classe') }}">⚙ Configurer les matières par classe</a></p>
+
+<details class="panneau" style="padding:0; margin-top:16px;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter une matière
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="nom">Nom</label><input id="nom" name="nom" placeholder="ex : Mathématiques" required></div>
+    <div><label for="coefficient">Coefficient</label><input id="coefficient" name="coefficient" type="number" step="0.5" min="0" style="width:90px;" required></div>
+    <div><label for="groupe">Groupe (bulletin)</label>
+      <select id="groupe" name="groupe">
+        <option value="Lettres">Lettres</option>
+        <option value="Sciences">Sciences</option>
+        <option value="Autres">Autres</option>
+      </select>
+    </div>
+    <button type="submit" class="accent">Ajouter la matière</button>
+  </form>
+</details>
+
+{% if not matieres %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Aucune matière créée</div>
+    <div class="etat-vide-texte">Ajoutez votre première matière pour commencer.</div>
+  </div>
+</div>
+{% else %}
+{% for m in matieres %}
+<form id="form-matiere-{{ m.id }}" method="post" action="{{ url_for('admin.modifier_matiere', matiere_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+{% endfor %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Nom</th><th>Coefficient</th><th>Groupe (bulletin)</th><th style="text-align:right;">Actions</th></tr>
+    {% for m in matieres %}
+    <tr>
+      <td><input type="text" name="nom" value="{{ m.nom }}" style="width:150px;" form="form-matiere-{{ m.id }}"></td>
+      <td><input type="number" name="coefficient" step="0.5" min="0" value="{{ m.coefficient }}" style="width:70px;" form="form-matiere-{{ m.id }}"></td>
+      <td>
+        <select name="groupe" form="form-matiere-{{ m.id }}">
+          <option value="Lettres" {{ "selected" if m.groupe == "Lettres" }}>Lettres</option>
+          <option value="Sciences" {{ "selected" if m.groupe == "Sciences" }}>Sciences</option>
+          <option value="Autres" {{ "selected" if m.groupe == "Autres" }}>Autres</option>
+        </select>
+      </td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button type="submit" class="secondaire" style="padding:6px 12px; font-size:12px;" form="form-matiere-{{ m.id }}">Enregistrer</button>
+        <form method="post" action="{{ url_for('admin.supprimer_matiere', matiere_id=m.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 12px; font-size:12px;" onclick="return confirm('Supprimer la matière « {{ m.nom }} » ?');">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

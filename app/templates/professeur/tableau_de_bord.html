@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titre %}Mes classes{% endblock %}
+{% block contenu %}
+<h1>Mes classes et matières</h1>
+
+{% if not affectations %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Aucune matière affectée</div>
+    <div class="etat-vide-texte">Demande à l'administration de te créer une affectation (page Affectations) pour voir apparaître ici la saisie des notes.</div>
+  </div>
+</div>
+{% elif not trimestres %}
+<div class="flash flash-warning">
+  Le calendrier des trimestres n'est pas encore configuré par l'administration.
+  La saisie des notes apparaîtra dès qu'au moins un trimestre sera créé.
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Classe</th><th>Matière</th><th>Effectif</th><th>Saisie des notes</th></tr>
+    {% for a in affectations %}
+    <tr>
+      <td style="font-weight:600;">{{ a.classe.nom }}</td>
+      <td>{{ a.matiere.nom }}</td>
+      <td>{{ effectifs.get(a.id, 0) }}</td>
+      <td>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        {% for t in trimestres %}
+        {% set saisies = progression.get((a.id, t.id), 0) %}
+        {% set total = effectifs.get(a.id, 0) %}
+        {% set complet = total > 0 and saisies >= total %}
+        <a class="btn {{ 'secondaire' if not complet else '' }}" style="padding:7px 12px; font-size:12.5px;" href="{{ url_for('professeur.saisie_notes', affectation_id=a.id, trimestre_id=t.id) }}">
+          {{ libelle_trimestre(t.numero) }}
+          <span style="opacity:0.85; font-weight:500;">· {{ saisies }}/{{ total }}</span>
+        </a>
+        {% endfor %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Autres modules</h2></div>
+  <div class="stat-cards">
+    <a class="btn secondaire" style="padding:14px 18px; justify-content:flex-start;" href="{{ url_for('pointage.eleves_jour') }}">📋 Pointage des absences</a>
+    <a class="btn secondaire" style="padding:14px 18px; justify-content:flex-start;" href="{{ url_for('emploi.mon_planning') }}">🗓 Mon emploi du temps</a>
+  </div>
+</div>
+{% endblock %}

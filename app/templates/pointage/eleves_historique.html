@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titre %}Absences élèves{% endblock %}
+{% block contenu %}
+<h1>Bilan des heures d'absence — élèves</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie or not trimestre_choisi %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Configuration requise</div>
+    <div class="etat-vide-texte">Créez d'abord une classe et un trimestre (page Calendrier).</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+  <div style="font-weight:700; font-family:var(--pol-affichage); color:var(--encre);">{{ classe_choisie.nom }} — {{ libelle_trimestre(trimestre_choisi.numero) }}</div>
+  <a class="btn secondaire" target="_blank" href="{{ url_for('pointage.eleves_imprimer', classe_id=classe_choisie.id, trimestre_id=trimestre_choisi.id) }}">🖨 Imprimer cette liste</a>
+</div>
+
+{% if not absences %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">✓</div>
+    <div class="etat-vide-titre">Aucune absence enregistrée</div>
+    <div class="etat-vide-texte">Rien à signaler pour cette classe sur ce trimestre.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Date</th><th>Élève</th><th>Matière</th><th>Horaire</th><th>Statut</th></tr>
+    {% for a in absences %}
+    <tr>
+      <td>{{ a.date }}</td>
+      <td style="font-weight:600;">{{ a.eleve.nom_complet() }}</td>
+      <td>{{ a.creneau.matiere.nom }}</td>
+      <td style="font-variant-numeric:tabular-nums;">{{ a.creneau.heure_debut }} — {{ a.creneau.heure_fin }}</td>
+      <td>
+        <form method="post" action="{{ url_for('pointage.eleves_justifier', absence_id=a.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="justifiee" onchange="this.form.submit()">
+            <option value="0" {{ "selected" if not a.justifiee }}>Non justifiée</option>
+            <option value="1" {{ "selected" if a.justifiee }}>Justifiée</option>
+          </select>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

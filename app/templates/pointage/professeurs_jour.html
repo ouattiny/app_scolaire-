@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titre %}Pointage des professeurs{% endblock %}
+{% block contenu %}
+<h1>Pointage des professeurs</h1>
+<p class="sous-titre">{{ jour_semaine }} {{ date_jour }}</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div><label for="date">Date</label><input id="date" type="text" name="date" value="{{ date_jour }}" placeholder="jj/mm/aaaa"></div>
+    <button type="submit">Changer de date</button>
+  </form>
+</div>
+
+{% if not creneaux %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗓</div>
+    <div class="etat-vide-titre">Aucun cours prévu ce jour-là</div>
+    <div class="etat-vide-texte">Vérifiez l'emploi du temps si ce n'est pas normal.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="date" value="{{ date_jour }}">
+    <table class="data" style="box-shadow:none; border-radius:0;">
+      <tr><th>Horaire</th><th>Classe</th><th>Matière</th><th>Professeur</th><th>Statut</th><th>Motif</th></tr>
+      {% for c in creneaux %}
+      {% set existant = statuts_existants.get(c.id) %}
+      <tr>
+        <td style="font-variant-numeric:tabular-nums;">{{ c.heure_debut }} — {{ c.heure_fin }}</td>
+        <td>{{ c.classe.nom }}</td>
+        <td>{{ c.matiere.nom }}</td>
+        <td style="font-weight:600;">{{ c.professeur.nom_complet() }}</td>
+        <td>
+          <select name="statut_{{ c.id }}">
+            <option value="present" {{ "selected" if not existant }}>✓ Présent</option>
+            <option value="absent_justifie" {{ "selected" if existant and existant.statut == "absent_justifie" }}>Absent (justifié)</option>
+            <option value="absent_non_justifie" {{ "selected" if existant and existant.statut == "absent_non_justifie" }}>Absent (non justifié)</option>
+          </select>
+        </td>
+        <td><input type="text" name="motif_{{ c.id }}" value="{{ existant.motif if existant else '' }}" placeholder="motif (optionnel)" style="width:140px;"></td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="padding:16px 18px;">
+      <button type="submit" class="accent">Enregistrer le pointage</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

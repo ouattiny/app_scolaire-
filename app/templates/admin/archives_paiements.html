@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titre %}Paiements — {{ annee_scolaire }}{% endblock %}
+{% block contenu %}
+<h1>Historique des paiements — {{ annee_scolaire }}</h1>
+<p><a class="btn secondaire" href="{{ url_for('archives.consulter', annee_scolaire=annee_scolaire) }}">&larr; Retour à l'archive {{ annee_scolaire }}</a></p>
+
+<div class="stat-cards">
+  <div class="stat-card accent"><div><div class="valeur">{{ total_general }}</div><div class="libelle">FCFA encaissés en {{ annee_scolaire }}</div></div></div>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Total encaissé par jour</h2></div>
+  {% if not lignes_jours %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucun paiement enregistré pour cette année</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Date</th><th>Total encaissé</th></tr>
+    {% for l in lignes_jours %}
+    <tr><td>{{ l.date }}</td><td style="font-weight:700;">{{ l.total }} FCFA</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Détail des versements</h2></div>
+  {% if not paiements %}
+  <div class="etat-vide"><div class="etat-vide-titre">Aucun paiement enregistré pour cette année</div></div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Date</th><th>Élève</th><th>Classe</th><th>Montant</th><th>N° reçu</th></tr>
+    {% for p in paiements %}
+    <tr>
+      <td>{{ p.date }}</td>
+      <td><a href="{{ url_for('scolarite.fiche_eleve', eleve_id=p.eleve.id) }}" style="color:var(--vert-fonce); font-weight:600; text-decoration:none;">{{ p.eleve.nom_complet() }}</a></td>
+      <td>{{ p.eleve.classe.nom }}</td>
+      <td>{{ p.montant }} FCFA</td>
+      <td style="color:var(--texte-att);">{{ p.numero_recu or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

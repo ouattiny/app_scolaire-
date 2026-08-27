@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titre %}Absences professeurs{% endblock %}
+{% block contenu %}
+<h1>Bilan des heures d'absence — professeurs</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not trimestre_choisi %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucun trimestre configuré</div>
+    <div class="etat-vide-texte">Créez d'abord un trimestre (page Calendrier).</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+  <div style="font-weight:700; font-family:var(--pol-affichage); color:var(--encre);">{{ libelle_trimestre(trimestre_choisi.numero) }} — {{ trimestre_choisi.annee_scolaire }}</div>
+  <a class="btn secondaire" target="_blank" href="{{ url_for('pointage.professeurs_imprimer', trimestre_id=trimestre_choisi.id) }}">🖨 Imprimer cette liste</a>
+</div>
+
+{% if not absences %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">✓</div>
+    <div class="etat-vide-titre">Aucune absence enregistrée</div>
+    <div class="etat-vide-texte">Rien à signaler pour ce trimestre.</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Date</th><th>Professeur</th><th>Classe</th><th>Matière</th><th>Horaire</th><th>Statut</th><th>Motif</th></tr>
+    {% for a in absences %}
+    <tr>
+      <td>{{ a.date }}</td>
+      <td style="font-weight:600;">{{ a.professeur.nom_complet() }}</td>
+      <td>{{ a.creneau.classe.nom }}</td>
+      <td>{{ a.creneau.matiere.nom }}</td>
+      <td style="font-variant-numeric:tabular-nums;">{{ a.creneau.heure_debut }} — {{ a.creneau.heure_fin }}</td>
+      <td>
+        <form method="post" action="{{ url_for('pointage.professeurs_justifier', absence_id=a.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="justifiee" onchange="this.form.submit()">
+            <option value="0" {{ "selected" if not a.justifiee }}>Non justifiée</option>
+            <option value="1" {{ "selected" if a.justifiee }}>Justifiée</option>
+          </select>
+        </form>
+      </td>
+      <td style="color:var(--texte-att); font-size:12.5px;">{{ a.motif or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titre %}Moyennes par matière{% endblock %}
+{% block contenu %}
+<h1>Moyennes par matière</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie or not trimestre_choisi %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Configuration requise</div>
+    <div class="etat-vide-texte">Configurez d'abord au moins une classe et un trimestre.</div>
+  </div>
+</div>
+{% elif not lignes %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📘</div>
+    <div class="etat-vide-titre">Aucune matière active pour {{ classe_choisie.nom }}</div>
+  </div>
+</div>
+{% else %}
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Matière</th><th>Professeur</th><th>Coefficient</th><th>Moyenne de la classe /20</th><th>Notes saisies</th></tr>
+    {% for l in lignes %}
+    {% set complet = l.nb_notes >= classe_choisie.effectif and classe_choisie.effectif > 0 %}
+    <tr>
+      <td style="font-weight:600;">{{ l.matiere }}</td>
+      <td>{{ l.professeur }}</td>
+      <td>{{ l.coef }}</td>
+      <td>{{ l.moyenne_classe if l.moyenne_classe is not none else "—" }}</td>
+      <td>
+        <span class="badge {{ 'succes' if complet else 'attention' }}">{{ l.nb_notes }} / {{ classe_choisie.effectif }}</span>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

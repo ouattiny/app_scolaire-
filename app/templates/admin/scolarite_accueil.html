@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titre %}Scolarité{% endblock %}
+{% block contenu %}
+<h1>Scolarité — {{ annee }}</h1>
+
+{% if session.get('role') == 'admin' %}
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Définir un montant de scolarité pour une classe
+  </summary>
+  <form method="post" action="{{ url_for('scolarite.creer_frais') }}" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" required>
+        {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label for="annee_scolaire">Année scolaire</label><input id="annee_scolaire" name="annee_scolaire" value="{{ annee }}" required></div>
+    <div><label for="montant_total">Montant total (FCFA)</label><input id="montant_total" name="montant_total" type="number" step="500" min="0" required></div>
+    <button type="submit" class="accent">Enregistrer</button>
+  </form>
+</details>
+{% endif %}
+
+<div class="panneau" style="padding:0; overflow:hidden; margin-top:16px;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Classe</th><th>Montant total</th><th>Tranches configurées</th><th style="text-align:right;">Action</th></tr>
+    {% for c in classes %}
+    {% set f = frais_par_classe.get(c.id) %}
+    <tr>
+      <td style="font-weight:600;">{{ c.nom }}</td>
+      <td>{{ (f.montant_total ~ " FCFA") if f else "—" }}</td>
+      <td>
+        {% if f %}
+          <span class="badge {{ 'succes' if f.tranches|length else 'attention' }}">{{ f.tranches|length }}</span>
+        {% else %}—{% endif %}
+      </td>
+      <td style="text-align:right;">
+        {% if f %}
+        <a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" href="{{ url_for('scolarite.tranches', frais_id=f.id) }}">Échéancier</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Paiements</h2></div>
+  <div class="stat-cards">
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('scolarite.paiements') }}">💳 Enregistrer / consulter les paiements</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('scolarite.historique') }}">📊 Historique &amp; totaux par jour</a>
+    <a class="btn secondaire" style="justify-content:flex-start; padding:14px 18px;" href="{{ url_for('scolarite.verifier_recu') }}">🔍 Vérifier un reçu</a>
+  </div>
+</div>
+{% endblock %}

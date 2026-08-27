@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titre %}Années scolaires{% endblock %}
+{% block contenu %}
+<h1>Années scolaires</h1>
+
+{% if fin_annee_proche %}
+<div class="flash flash-warning">
+  La date de fin de l'année active ({{ annee.date_fin }}) est dépassée.
+  Pense à démarrer la nouvelle année scolaire ci-dessous quand tu es prêt (notes et paiements finalisés).
+</div>
+{% endif %}
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Année active</h2></div>
+  {% if annee %}
+  <div class="stat-cards">
+    <div class="stat-card"><div><div class="valeur" style="font-size:18px;">{{ annee.libelle }}</div><div class="libelle">Libellé</div></div></div>
+    <div class="stat-card"><div><div class="valeur" style="font-size:18px;">{{ annee.date_debut or "—" }}</div><div class="libelle">Début</div></div></div>
+    <div class="stat-card"><div><div class="valeur" style="font-size:18px;">{{ annee.date_fin or "—" }}</div><div class="libelle">Fin</div></div></div>
+    <div class="stat-card"><div><span class="badge succes" style="font-size:13px; padding:6px 14px;">Active</span></div></div>
+  </div>
+  {% else %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">📅</div>
+    <div class="etat-vide-titre">Aucune année scolaire active</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Démarrer une nouvelle année scolaire</h2></div>
+  <form method="post" action="{{ url_for('admin.nouvelle_annee') }}" class="inline" style="margin:0; padding:0; border:none; box-shadow:none;"
+        onsubmit="return confirm('Démarrer une nouvelle année scolaire ? L\'année actuelle sera archivée (conservée intacte) et les écrans de saisie repartiront à zéro pour la nouvelle année.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="libelle">Libellé</label><input id="libelle" name="libelle" placeholder="2026-2027" required></div>
+    <div><label for="date_debut">Date de début</label><input id="date_debut" name="date_debut" placeholder="jj/mm/aaaa"></div>
+    <div><label for="date_fin">Date de fin</label><input id="date_fin" name="date_fin" placeholder="jj/mm/aaaa"></div>
+    <div style="width:100%; margin-top:2px;">
+      <label style="display:flex; align-items:center; gap:8px; font-weight:500; text-transform:none; font-size:13px; color:var(--texte);">
+        <input type="checkbox" name="copier_profs_matieres" style="width:16px; height:16px;"> Reprendre la liste des professeurs et matières de l'année précédente
+      </label>
+    </div>
+    <button type="submit" class="accent">Démarrer cette nouvelle année</button>
+  </form>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Années archivées</h2></div>
+  {% if not archivees %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🗄</div>
+    <div class="etat-vide-titre">Aucune année archivée</div>
+  </div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Libellé</th><th>Début</th><th>Fin</th></tr>
+    {% for a in archivees %}
+    <tr>
+      <td style="font-weight:600;">{{ a.libelle }}</td>
+      <td>{{ a.date_debut or "—" }}</td>
+      <td>{{ a.date_fin or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

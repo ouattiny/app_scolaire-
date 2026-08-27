@@ -1,0 +1,249 @@
+<div class="page">
+
+  <!-- EN-TÊTE -->
+  <table class="header-table no-border">
+    <tr>
+      <td style="width:34%; text-align:left;">
+        MINISTERE DE L'EDUCATION NATIONALE<br>
+        ET DE L'ENSEIGNEMENT TECHNIQUE<br>
+        DIRECTION REGIONALE BOUAKE 2
+      </td>
+      <td style="width:32%;">
+        <span class="titre-bulletin-cadre">
+          <span class="titre-bulletin">BULLETIN TRIMESTRIEL<br>DES NOTES</span><br>
+          <span class="sous-titre">{{ trimestre_libelle }}</span>
+        </span>
+      </td>
+      <td style="width:34%; text-align:right;">
+        REPUBLIQUE DE COTE D'IVOIRE<br>
+        Union - Discipline - Travail<br>
+        Année Scolaire : {{ annee_scolaire }}
+      </td>
+    </tr>
+  </table>
+
+  <!-- BLOC ETABLISSEMENT -->
+  <table class="etab-table" style="margin-top:4px;">
+    <tr>
+      <td class="logo-box">{% if logo_url %}<img src="{{ logo_url }}" alt="logo">{% endif %}</td>
+      <td>
+        <div class="etab-nom">{{ etablissement_nom }}</div>
+        <div class="etab-info">E-mail : {{ etablissement_email }}</div>
+      </td>
+      <td class="code-box">
+        Code de création : {{ code_creation }}<br>
+        statut : {{ statut }}
+      </td>
+      <td class="logo-box">
+        <img src="{{ url_for('static', filename='images/armoiries_cote_ivoire.jpg') }}" alt="Armoiries de Côte d'Ivoire">
+      </td>
+    </tr>
+  </table>
+
+  <!-- BLOC IDENTIFICATION ELEVE -->
+  <table class="id-table" style="margin-top:4px;">
+    <tr>
+      <td class="id-label" style="width:16%;">Nom et Prénoms :</td>
+      <td class="id-value" style="width:38%;">{{ eleve_nom_prenoms }}</td>
+      <td class="id-label" style="width:8%;">SEXE :</td>
+      <td class="id-value" style="width:8%;">{{ eleve_sexe }}</td>
+      <td rowspan="3" class="photo-cell">
+        {% if photo_url %}
+        <div class="photo-box"><img src="{{ photo_url }}" alt="photo"></div>
+        {% else %}
+        <div class="photo-box">PHOTO</div>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td class="id-label">Classe :</td>
+      <td class="id-value">{{ classe }}</td>
+      <td class="id-label">Matricule :</td>
+      <td class="id-value">{{ matricule }}</td>
+    </tr>
+    <tr>
+      <td class="id-label">Date et lieu de naissance :</td>
+      <td colspan="2">le {{ date_naissance }} à {{ lieu_naissance }}</td>
+      <td class="id-label">Effectifs : <b>{{ effectif_classe }}</b></td>
+    </tr>
+  </table>
+
+  <!-- TABLEAU DES NOTES -->
+  <table class="notes-table" style="margin-top:4px;">
+    <tr>
+      <th style="width:16%;">MATIERES</th>
+      <th style="width:9%;">MOYENNE</th>
+      <th style="width:7%;">Coef</th>
+      <th style="width:10%;">moy*Coef</th>
+      <th style="width:8%;">Rang</th>
+      <th style="width:28%;">Nom des Professeurs</th>
+      <th class="sig-col">Signatures des enseignants</th>
+    </tr>
+
+    {% for m in bilan_lettres %}
+    <tr>
+      <td class="matiere">{{ m.matiere }}</td>
+      <td class="num">{{ m.moyenne }}</td>
+      <td class="num">{{ m.coef if m.coef is not none else "—" }}</td>
+      <td class="num">{{ m.moy_coef if m.moy_coef is not none else "—" }}</td>
+      <td class="num">{{ m.rang }}</td>
+      <td>{{ m.professeur }}</td>
+      <td></td>
+    </tr>
+    {% endfor %}
+    <tr class="bilan-row"><td colspan="7">Bilan Lettres</td></tr>
+
+    {% for m in bilan_sciences %}
+    <tr>
+      <td class="matiere">{{ m.matiere }}</td>
+      <td class="num">{{ m.moyenne }}</td>
+      <td class="num">{{ m.coef if m.coef is not none else "—" }}</td>
+      <td class="num">{{ m.moy_coef if m.moy_coef is not none else "—" }}</td>
+      <td class="num">{{ m.rang }}</td>
+      <td>{{ m.professeur }}</td>
+      <td></td>
+    </tr>
+    {% endfor %}
+    <tr class="bilan-row"><td colspan="7">Bilan Sciences</td></tr>
+
+    {% for m in autres %}
+    <tr>
+      <td class="matiere">{{ m.matiere }}</td>
+      <td class="num">{{ m.moyenne }}</td>
+      <td class="num">{{ m.coef if m.coef is not none else "—" }}</td>
+      <td class="num">{{ m.moy_coef if m.moy_coef is not none else "—" }}</td>
+      <td class="num">{{ m.rang }}</td>
+      <td>{{ m.professeur }}</td>
+      <td></td>
+    </tr>
+    {% endfor %}
+    <tr class="bilan-row"><td colspan="7">Autres</td></tr>
+
+    <tr class="totaux-row">
+      <td>TOTAUX TRIMESTRE</td>
+      <td></td>
+      <td>{{ total_coef }}</td>
+      <td>{{ total_moy_coef }}</td>
+      <td colspan="3"></td>
+    </tr>
+  </table>
+
+  <!-- BILAN DU TRIMESTRE -->
+  <div class="bilan-section-title">Bilan du {{ trimestre_numero_lettre }} Trimestre</div>
+  <table class="bilan3-table" style="margin-top:2px;">
+    <tr>
+      <td class="lbl" colspan="2">Assiduité</td>
+      <td class="lbl" colspan="2">Moyenne Trimestrielle</td>
+      <td class="lbl" colspan="2">Résultats de la classe</td>
+    </tr>
+    <tr>
+      <td rowspan="2">total d'heure<br>d'absences :</td>
+      <td rowspan="2">{{ total_heures_absences }}</td>
+      <td rowspan="2" class="grand">{{ moyenne_trimestrielle }} / 20</td>
+      <td rowspan="2"></td>
+      <td>Moy Général<br>de la classe</td>
+      <td>{{ moy_generale_classe }}</td>
+    </tr>
+    <tr>
+      <td>Moy mini : {{ moy_mini_classe }}<br>Moy maxi : {{ moy_maxi_classe }}</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>justifiées :</td><td>{{ heures_justifiees }}</td>
+      <td colspan="2">Rang : {{ rang_trimestre }} Sur {{ effectif_classe }}</td>
+      <td colspan="2"></td>
+    </tr>
+    <tr>
+      <td>non justifiées :</td><td>{{ heures_non_justifiees }}</td>
+      <td colspan="4"></td>
+    </tr>
+  </table>
+
+  <!-- MENTION / APPRECIATIONS + BILAN DE FIN D'ANNEE : poussés en bas de page -->
+  <div class="bas-de-page">
+  <table class="dist-table" style="margin-top:2px;">
+    <tr>
+      <td class="titre" colspan="2">Mention du conseil de classe</td>
+      <td class="titre">Appréciations du conseil de classe</td>
+    </tr>
+    <tr>
+      <td colspan="2" style="text-align:center; font-weight:700;">{{ mention_conseil }}</td>
+      <td rowspan="2">{{ appreciation_conseil }}</td>
+    </tr>
+    <tr>
+      <td class="titre">DISTINCTIONS</td>
+      <td class="titre">SANCTIONS</td>
+    </tr>
+    <tr>
+      <td>
+        <span class="checkbox-line"><span class="box {{ 'checked' if felicitations }}"></span>TH+ Félicitations</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if encouragements }}"></span>TH+ Encouragements</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if tableau_honneur }}"></span>Tableau d'honneur</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if refuse }}"></span>Refusé</span>
+      </td>
+      <td>
+        <span class="checkbox-line"><span class="box {{ 'checked' if avert_travail }}"></span>Avertiss. travail</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if avert_conduite }}"></span>Avertiss. conduite</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if blame_travail }}"></span>Blâme travail</span>
+        <span class="checkbox-line"><span class="box {{ 'checked' if blame_conduite }}"></span>Blâme conduite</span>
+      </td>
+      <td>
+        <div style="text-align:center; font-weight:600;">Nom/Signature du Professeur Principal</div>
+        <div class="signature-zone">{{ prof_principal }}</div>
+      </td>
+    </tr>
+  </table>
+
+  {% macro pied_de_page() %}
+  <!-- PIED DE PAGE COMMUN À TOUS LES BULLETINS : date/lieu à remplir à la
+       main par la direction, et espace de signature du Chef d'Établissement -->
+  <table class="dist-table" style="margin-top:2px;">
+    <tr>
+      <td style="width:55%;">
+        <div style="margin-top:14px; font-size:13px;">
+          Fait à Bouaké, le <span style="display:inline-block; width:14px;">&nbsp;</span>....... /
+          <span style="display:inline-block; width:14px;">&nbsp;</span>....... /
+          <span style="display:inline-block; width:22px;">&nbsp;</span>...........
+        </div>
+      </td>
+      <td style="width:45%;">
+        <div style="text-align:center; font-weight:600;">Le Chef d'Établissement</div>
+        <div class="signature-zone"></div>
+      </td>
+    </tr>
+  </table>
+  {% endmacro %}
+
+  {% if trimestre_numero == 3 %}
+  <!-- BILAN DE FIN D'ANNEE - UNIQUEMENT TROISIEME TRIMESTRE -->
+  <div class="bilan-section-title">BILAN DE FIN D'ANNEE</div>
+  <table class="finannee-table" style="margin-top:2px;">
+    <tr>
+      <td class="lbl" colspan="2">Rappel</td>
+      <td class="lbl">Moy Générale :</td>
+      <td class="lbl" rowspan="3" style="width:30%;">Décision de fin d'année</td>
+    </tr>
+    <tr>
+      <td>Moy du 1er Trim :</td><td>{{ moy_t1 }}</td>
+      <td class="grand">{{ moy_generale_annuelle }}</td>
+    </tr>
+    <tr>
+      <td>Moy du 2e Trim :</td><td>{{ moy_t2 }}</td>
+      <td>Rang : {{ rang_annuel }}</td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+      <td class="decision-box">{{ decision_fin_annee }}</td>
+    </tr>
+  </table>
+  <!-- Pour le 3e trimestre, la date/lieu et la signature du Chef
+       d'Établissement viennent APRÈS le bilan de fin d'année. -->
+  {{ pied_de_page() }}
+  {% else %}
+  <!-- Pour T1/T2, pas de bilan de fin d'année : le pied de page suit
+       directement le bloc mention/distinctions/sanctions. -->
+  {{ pied_de_page() }}
+  {% endif %}
+  </div>
+
+</div>

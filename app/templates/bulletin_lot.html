@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Bulletins — {{ classe.nom }} — T{{ trimestre.numero }}</title>
+<style>
+{% include "_bulletin_style.html" %}
+  /* Un bulletin par page à l'impression, quelle que soit la longueur
+     du contenu de chaque page (le module de vérification des moyennes
+     permet de repérer les moyennes avant d'imprimer tout le lot). */
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+</style>
+</head>
+<body>
+<div class="no-print" style="text-align:center; margin-bottom:8px;">
+  <button onclick="window.print()">Imprimer / Exporter en PDF</button>
+  <span style="margin-left:10px; color:#333; font-size:13px;">
+    {{ fragments|length }} bulletin(s) — {{ classe.nom }} — Trimestre {{ trimestre.numero }}
+  </span>
+</div>
+{% if eleves_bloques %}
+<div class="no-print" style="max-width:700px; margin:0 auto 16px; background:#fbe7e5; border-left:4px solid #b3261e; padding:10px 16px; border-radius:6px;">
+  <strong>{{ eleves_bloques|length }} élève(s) écarté(s) du lot — impayés :</strong>
+  <ul style="margin:6px 0 0; padding-left:20px;">
+    {% for b in eleves_bloques %}
+    <li>{{ b.eleve.nom_complet() }} — reste {{ b.montant_manquant }} FCFA</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% for fragment in fragments %}
+{{ fragment | safe }}
+{% endfor %}
+{% if not fragments %}
+<p style="text-align:center; color:#777;">Aucun bulletin à afficher pour cette classe.</p>
+{% endif %}
+</body>
+</html>

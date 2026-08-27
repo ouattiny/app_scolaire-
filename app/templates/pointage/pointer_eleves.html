@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}Pointage{% endblock %}
+{% block contenu %}
+<div class="panneau">
+  <h1 style="margin:0 0 4px;">{{ creneau.matiere.nom }} — {{ creneau.classe.nom }}</h1>
+  <div style="color:var(--texte-att); font-size:13px;">{{ date_jour }}</div>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table class="data" style="box-shadow:none; border-radius:0;">
+      <tr><th>Élève</th><th>Statut</th></tr>
+      {% for e in eleves %}
+      {% set statut_actuel = statuts_existants.get(e.id, "present") %}
+      <tr>
+        <td style="font-weight:500;">{{ e.nom_complet() }}</td>
+        <td>
+          <select name="statut_{{ e.id }}">
+            <option value="present" {{ "selected" if statut_actuel == "present" }}>✓ Présent</option>
+            <option value="absent_justifie" {{ "selected" if statut_actuel == "absent_justifie" }}>Absent (justifié)</option>
+            <option value="absent_non_justifie" {{ "selected" if statut_actuel == "absent_non_justifie" }}>Absent (non justifié)</option>
+          </select>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="padding:16px 18px;">
+      <button type="submit" class="accent">Enregistrer le pointage</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

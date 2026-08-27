@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block titre %}Fiche de scolarité{% endblock %}
+{% block contenu %}
+
+<div class="panneau" style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+  {% if eleve.photo_path %}
+    <img src="{{ eleve.photo_path }}" alt="" style="width:56px; height:56px; border-radius:50%; object-fit:cover;">
+  {% else %}
+    <div style="width:56px; height:56px; border-radius:50%; background:var(--vert-clair); color:var(--vert-fonce); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px;">{{ eleve.nom[:1]|upper }}</div>
+  {% endif %}
+  <div style="flex:1; min-width:200px;">
+    <h1 style="margin:0;">{{ eleve.nom_complet() }}</h1>
+    <div style="color:var(--texte-att); font-size:13px; margin-top:2px;">
+      {{ eleve.classe.nom }} · Matricule {{ eleve.matricule }} · <span class="badge {{ 'info' if eleve.sexe == 'M' else 'attention' }}">{{ eleve.sexe }}</span>
+    </div>
+  </div>
+  <a class="btn secondaire" href="{{ url_for('admin.eleves') }}">← Retour aux élèves</a>
+</div>
+
+{% if not frais %}
+<div class="flash flash-warning" style="margin-top:16px;">
+  Aucun montant de scolarité n'est configuré pour la classe {{ eleve.classe.nom }} cette année :
+  l'impression des bulletins n'est donc pas bloquée pour cet élève.
+</div>
+{% else %}
+
+<div class="stat-cards" style="margin-top:18px;">
+  <div class="stat-card">
+    <div><div class="valeur">{{ total_paye }}</div><div class="libelle">FCFA versés au total</div></div>
+    <div class="stat-card-icone">💰</div>
+  </div>
+  <div class="stat-card accent">
+    <div><div class="valeur">{{ frais.montant_total }}</div><div class="libelle">FCFA — scolarité totale</div></div>
+    <div class="stat-card-icone">🎯</div>
+  </div>
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Échéancier — statut des tranches</h2></div>
+  <table class="data">
+    <tr><th>Tranche</th><th>Exigible au</th><th>Montant exigé</th><th>Versé</th><th>Reste</th><th>Statut</th></tr>
+    {% for l in lignes_tranches %}
+    <tr>
+      <td>{{ l.tranche.nom }}</td>
+      <td>Trimestre {{ l.tranche.trimestre_associe }}</td>
+      <td>{{ l.tranche.montant_exige }} FCFA</td>
+      <td>{{ l.verse }} FCFA</td>
+      <td>{{ l.reste }} FCFA</td>
+      <td>
+        {% if l.statut == "Payée" %}
+          <span class="badge succes">Payée</span>
+        {% elif l.statut == "Partiellement payée" %}
+          <span class="badge attention">Partiellement payée</span>
+        {% else %}
+          <span class="badge danger">Non payée</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Autorisation d'impression du bulletin, par trimestre</h2></div>
+  <table class="data">
+    <tr><th>Trimestre</th><th>Cumul exigé</th><th>Total payé</th><th>Statut</th></tr>
+    {% for n in (1, 2, 3) %}
+    {% set d = details_par_trimestre[n] %}
+    <tr>
+      <td>Trimestre {{ n }}</td>
+      <td>{{ d.cumul_exige }} FCFA</td>
+      <td>{{ d.total_paye }} FCFA</td>
+      <td>
+        {% if d.autorise %}
+          <span class="badge succes">✓ Autorisé</span>
+        {% else %}
+          <span class="badge danger">✗ Bloqué — reste {{ d.montant_manquant }} FCFA</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% endif %}
+
+<div class="panneau">
+  <div class="panneau-entete"><h2>Historique des paiements</h2></div>
+
+  {% if not paiements %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">💳</div>
+    <div class="etat-vide-titre">Aucun paiement enregistré</div>
+    <div class="etat-vide-texte">Les versements de cet élève apparaîtront ici.</div>
+  </div>
+  {% else %}
+  {% if session.get('role') == 'admin' %}
+  {% for p in paiements %}
+  <form id="form-paiement-{{ p.id }}" method="post" action="{{ url_for('scolarite.modifier_paiement', paiement_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+  {% endfor %}
+  {% endif %}
+  <table class="data">
+    <tr><th>Date</th><th>Montant</th><th>N° reçu</th>{% if session.get('role') == 'admin' %}<th style="text-align:right;">Actions</th>{% endif %}</tr>
+    {% for p in paiements %}
+    <tr>
+      {% if session.get('role') == 'admin' %}
+      <td><input type="text" name="date" value="{{ p.date }}" style="width:100px;" form="form-paiement-{{ p.id }}"></td>
+      <td><input type="number" name="montant" step="500" min="0" value="{{ p.montant }}" style="width:100px;" form="form-paiement-{{ p.id }}"> FCFA</td>
+      <td>{{ p.numero_recu or "—" }}</td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button type="submit" class="secondaire" style="padding:6px 12px; font-size:12px;" form="form-paiement-{{ p.id }}">Enregistrer</button>
+        <form method="post" action="{{ url_for('scolarite.supprimer_paiement', paiement_id=p.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 12px; font-size:12px;" onclick="return confirm('Supprimer ce paiement ?');">Supprimer</button>
+        </form>
+      </td>
+      {% else %}
+      <td>{{ p.date }}</td>
+      <td>{{ p.montant }} FCFA</td>
+      <td>{{ p.numero_recu or "—" }}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

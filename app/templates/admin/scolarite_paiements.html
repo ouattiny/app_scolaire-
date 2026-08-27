@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titre %}Paiements{% endblock %}
+{% block contenu %}
+<h1>Paiements</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if not classe_choisie %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🏫</div>
+    <div class="etat-vide-titre">Aucune classe créée</div>
+  </div>
+</div>
+{% else %}
+
+{% if session.get('role') == 'admin' %}
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Enregistrer un paiement
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="eleve_id">Élève</label>
+      <select id="eleve_id" name="eleve_id" required>
+        {% for e in eleves %}<option value="{{ e.id }}">{{ e.nom_complet() }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label for="montant">Montant (FCFA)</label><input id="montant" name="montant" type="number" step="500" min="0" required></div>
+    <div><label for="date">Date (jj/mm/aaaa)</label><input id="date" name="date" placeholder="jj/mm/aaaa" required></div>
+    <button type="submit" class="accent">Enregistrer</button>
+  </form>
+</details>
+{% endif %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Total versé par élève — {{ classe_choisie.nom }}</h2></div>
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Élève</th><th>Total versé</th><th style="text-align:right;">Action</th></tr>
+    {% for e in eleves %}
+    <tr>
+      <td style="font-weight:600;">{{ e.nom_complet() }}</td>
+      <td>{{ total_paye(e.id) }} FCFA</td>
+      <td style="text-align:right;"><a class="btn secondaire" style="padding:6px 14px; font-size:12.5px;" href="{{ url_for('scolarite.fiche_eleve', eleve_id=e.id) }}">Fiche de scolarité</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

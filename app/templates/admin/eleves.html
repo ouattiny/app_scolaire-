@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block titre %}Élèves{% endblock %}
+{% block contenu %}
+<h1>Élèves</h1>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label for="classe_id">Classe</label>
+      <select id="classe_id" name="classe_id" onchange="this.form.submit()">
+        <option value="">Toutes les classes</option>
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_id == c.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="flex:1; min-width:220px;">
+      <label for="q">Rechercher</label>
+      <input id="q" type="text" name="q" value="{{ recherche }}" placeholder="Nom, prénom ou matricule">
+    </div>
+    <button type="submit">🔍 Filtrer</button>
+    {% if classe_id or recherche %}
+    <a class="btn secondaire" href="{{ url_for('admin.eleves') }}">Réinitialiser</a>
+    {% endif %}
+  </form>
+</div>
+
+<details class="panneau" style="padding:0; margin-top:16px;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter un élève
+  </summary>
+  <form method="post" style="padding:4px 18px 20px;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:14px 0 10px;">Informations scolaires</div>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <div><label for="matricule">Matricule</label><input id="matricule" name="matricule" required></div>
+      <div><label for="classe_id-2">Classe</label>
+        <select id="classe_id-2" name="classe_id" required>
+          {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:18px 0 10px;">Informations personnelles</div>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <div><label for="nom">Nom</label><input id="nom" name="nom" required></div>
+      <div><label for="prenoms">Prénoms</label><input id="prenoms" name="prenoms" required></div>
+      <div><label for="sexe">Sexe</label>
+        <select id="sexe" name="sexe"><option value="M">Masculin</option><option value="F">Féminin</option></select>
+      </div>
+      <div><label for="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" placeholder="jj/mm/aaaa" required></div>
+      <div><label for="lieu_naissance">Lieu de naissance</label><input id="lieu_naissance" name="lieu_naissance" required></div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:18px 0 10px;">Contact du parent</div>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <div><label for="parent_nom_prenom">Nom et prénom</label><input id="parent_nom_prenom" name="parent_nom_prenom" required></div>
+      <div><label for="parent_fonction">Fonction</label>
+        <select id="parent_fonction" name="parent_fonction">
+          <option value="Mère">Mère</option>
+          <option value="Père">Père</option>
+          <option value="Tuteur">Tuteur</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+      <div><label for="parent_telephone">Téléphone</label><input id="parent_telephone" name="parent_telephone" required></div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:18px 0 10px;">Premier versement (facultatif)</div>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <div><label for="paiement_montant">Montant versé (FCFA)</label><input id="paiement_montant" name="paiement_montant" type="number" step="500" min="0" placeholder="laisser vide si aucun"></div>
+      <div><label for="paiement_date">Date du versement</label><input id="paiement_date" name="paiement_date" placeholder="par défaut : aujourd'hui"></div>
+    </div>
+
+    <button type="submit" class="accent" style="margin-top:18px;">Enregistrer l'élève</button>
+  </form>
+</details>
+
+{% if eleves %}
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr>
+      <th></th><th>Matricule</th><th>Nom &amp; prénoms</th><th>Sexe</th><th>Classe</th>
+      <th>Contact parent</th><th>Bulletins</th><th style="text-align:right;">Actions</th>
+    </tr>
+    {% for e in eleves %}
+    <tr>
+      <td>
+        {% if e.photo_path %}
+          <img src="{{ e.photo_path }}" alt="" style="width:34px; height:34px; border-radius:50%; object-fit:cover; display:block;">
+        {% else %}
+          <div style="width:34px; height:34px; border-radius:50%; background:var(--fond-alt); color:var(--texte-att); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">{{ e.nom[:1]|upper }}</div>
+        {% endif %}
+      </td>
+      <td style="font-variant-numeric:tabular-nums; color:var(--texte-att);">{{ e.matricule }}</td>
+      <td style="font-weight:600;">{{ e.nom_complet() }}</td>
+      <td><span class="badge {{ 'info' if e.sexe == 'M' else 'attention' }}">{{ e.sexe }}</span></td>
+      <td>{{ e.classe.nom }}</td>
+      <td style="font-size:12px;">
+        {% if e.contacts_parents %}
+          {% for c in e.contacts_parents %}{{ c.fonction }} · {{ c.telephone }}<br>{% endfor %}
+        {% else %}
+          <span class="badge danger">Aucun contact</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if trimestres %}
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          {% for t in trimestres %}
+          <a class="btn secondaire" style="padding:5px 10px; font-size:11.5px;" href="{{ url_for('bulletin.previsualiser', eleve_id=e.id, trimestre_id=t.id) }}">{{ libelle_trimestre(t.numero) }}</a>
+          {% endfor %}
+          </div>
+        {% else %}
+          <span style="color:var(--texte-att); font-size:12px;">Calendrier non configuré</span>
+        {% endif %}
+      </td>
+      <td style="text-align:right; white-space:nowrap;">
+        <a class="btn secondaire" style="padding:6px 10px; font-size:12px;" href="{{ url_for('scolarite.fiche_eleve', eleve_id=e.id) }}" title="Scolarité">💳 Scolarité</a>
+        <details class="menu-eleve" style="display:inline-block; position:relative;">
+          <summary style="list-style:none; cursor:pointer; display:inline-flex; padding:6px 8px; border:1px solid var(--bordure-forte); border-radius:6px; font-size:12px; color:var(--texte-att);">⋯</summary>
+          <div class="menu-popup" style="display:none; background:#fff; border:1px solid var(--bordure); border-radius:var(--rayon-sm); box-shadow:var(--ombre-forte); padding:10px; width:210px; z-index:1000; text-align:left;">
+            <form action="{{ url_for('admin.photo_eleve', eleve_id=e.id) }}" method="post" enctype="multipart/form-data" style="margin-bottom:10px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label style="display:block; font-size:11px; margin-bottom:4px;">Changer la photo</label>
+              <input type="file" name="photo" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;">
+              <button type="submit" style="width:100%; padding:6px; font-size:12px;">Mettre à jour</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.supprimer_eleve', eleve_id=e.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="danger" style="width:100%; padding:6px; font-size:12px;"
+                onclick="return confirm('Retirer {{ e.nom_complet() }} de la classe {{ e.classe.nom }} ?');">
+                Supprimer l'élève
+              </button>
+            </form>
+          </div>
+        </details>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; flex-wrap:wrap; gap:10px;">
+  <p style="font-size:13px; color:var(--texte-att); margin:0;">
+    {{ pagination.total }} élève(s) au total
+    {% if pagination.pages > 1 %} — page {{ pagination.page }} / {{ pagination.pages }}{% endif %}
+  </p>
+  {% if pagination.pages > 1 %}
+  <p style="margin:0;">
+    {% if pagination.has_prev %}
+    <a class="btn secondaire" href="{{ url_for('admin.eleves', page=pagination.prev_num, classe_id=classe_id, q=recherche) }}">← Précédent</a>
+    {% endif %}
+    {% if pagination.has_next %}
+    <a class="btn secondaire" href="{{ url_for('admin.eleves', page=pagination.next_num, classe_id=classe_id, q=recherche) }}">Suivant →</a>
+    {% endif %}
+  </p>
+  {% endif %}
+</div>
+
+{% else %}
+<div class="panneau">
+  <div class="etat-vide">
+    <div class="etat-vide-icone">🎓</div>
+    <div class="etat-vide-titre">
+      {% if recherche or classe_id %}Aucun élève ne correspond à ce filtre{% else %}Aucun élève enregistré{% endif %}
+    </div>
+    <div class="etat-vide-texte">
+      {% if recherche or classe_id %}Essayez d'élargir votre recherche.{% else %}Ajoutez votre premier élève pour commencer.{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+// Le tableau des élèves défile horizontalement sur mobile (overflow-x) et
+// le panneau qui l'entoure a des coins arrondis (overflow:hidden) : un menu
+// "..." positionné en absolu à l'intérieur se retrouvait donc rogné (ex.
+// le champ "Changer la photo" invisible ou coupé). On sort ce menu du
+// tableau au moment de l'ouvrir (déplacé dans <body>, positionné en fixed
+// par rapport à l'écran) pour qu'aucun conteneur avec overflow ne puisse
+// plus jamais le rogner, quel que soit l'appareil.
+(function () {
+  function fermerAutres(sauf) {
+    document.querySelectorAll("details.menu-eleve[open]").forEach(function (d) {
+      if (d !== sauf) d.open = false;
+    });
+  }
+
+  document.querySelectorAll("details.menu-eleve").forEach(function (details) {
+    var popup = details.querySelector(".menu-popup");
+    var repere = document.createComment("emplacement-menu-eleve");
+    popup.parentNode.insertBefore(repere, popup);
+
+    details.addEventListener("toggle", function () {
+      if (details.open) {
+        fermerAutres(details);
+        document.body.appendChild(popup);
+        popup.style.display = "block";
+        popup.style.position = "fixed";
+        popup.style.zIndex = "1000";
+
+        var rectSummary = details.querySelector("summary").getBoundingClientRect();
+        var largeur = popup.offsetWidth || 210;
+        var gauche = Math.min(rectSummary.right - largeur, window.innerWidth - largeur - 8);
+        gauche = Math.max(gauche, 8);
+        var haut = rectSummary.bottom + 4;
+        if (haut + popup.offsetHeight > window.innerHeight - 8) {
+          haut = Math.max(rectSummary.top - 4 - popup.offsetHeight, 8);
+        }
+        popup.style.left = gauche + "px";
+        popup.style.top = haut + "px";
+        popup.style.right = "auto";
+      } else {
+        popup.style.display = "none";
+        repere.parentNode.insertBefore(popup, repere);
+      }
+    });
+  });
+
+  // Clic en dehors du bouton "..." et du menu ouvert -> on referme.
+  document.addEventListener("click", function (evt) {
+    document.querySelectorAll("details.menu-eleve[open]").forEach(function (d) {
+      var popup = d.querySelector(".menu-popup");
+      if (!d.contains(evt.target) && !(popup && popup.contains(evt.target))) {
+        d.open = false;
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

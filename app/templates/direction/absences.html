@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titre %}Absences{% endblock %}
+{% block contenu %}
+<h1>Absences</h1>
+<p class="sous-titre">Consultation en lecture seule.</p>
+
+<div class="panneau" style="padding:16px 18px;">
+  <form class="inline" method="get" style="margin:0; padding:0; border:none; box-shadow:none;">
+    <div>
+      <label>Classe</label>
+      <select name="classe_id" onchange="this.form.submit()">
+        {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if classe_choisie and c.id == classe_choisie.id }}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Trimestre</label>
+      <select name="trimestre_id" onchange="this.form.submit()">
+        {% for t in trimestres %}
+        <option value="{{ t.id }}" {{ "selected" if trimestre_choisi and t.id == trimestre_choisi.id }}>
+          {{ libelle_trimestre(t.numero) }} — {{ t.annee_scolaire }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Élèves — {{ classe_choisie.nom if classe_choisie else "" }}</h2></div>
+  {% if not absences_eleves %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">✓</div>
+    <div class="etat-vide-titre">Aucune absence enregistrée</div>
+  </div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Date</th><th>Élève</th><th>Matière</th><th>Horaire</th><th>Statut</th></tr>
+    {% for a in absences_eleves %}
+    <tr>
+      <td>{{ a.date }}</td>
+      <td style="font-weight:600;">{{ a.eleve.nom_complet() }}</td>
+      <td>{{ a.creneau.matiere.nom }}</td>
+      <td style="font-variant-numeric:tabular-nums;">{{ a.creneau.heure_debut }} — {{ a.creneau.heure_fin }}</td>
+      <td><span class="badge {{ 'succes' if a.justifiee else 'danger' }}">{{ "Justifiée" if a.justifiee else "Non justifiée" }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="panneau" style="padding:0; overflow:hidden;">
+  <div class="panneau-entete" style="padding:18px 18px 0;"><h2 style="margin:0;">Professeurs</h2></div>
+  {% if not absences_profs %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">✓</div>
+    <div class="etat-vide-titre">Aucune absence enregistrée</div>
+  </div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0; margin-top:14px;">
+    <tr><th>Date</th><th>Professeur</th><th>Classe</th><th>Matière</th><th>Statut</th><th>Motif</th></tr>
+    {% for a in absences_profs %}
+    <tr>
+      <td>{{ a.date }}</td>
+      <td style="font-weight:600;">{{ a.professeur.nom_complet() }}</td>
+      <td>{{ a.creneau.classe.nom }}</td>
+      <td>{{ a.creneau.matiere.nom }}</td>
+      <td><span class="badge {{ 'succes' if a.justifiee else 'danger' }}">{{ "Justifiée" if a.justifiee else "Non justifiée" }}</span></td>
+      <td style="color:var(--texte-att); font-size:12.5px;">{{ a.motif or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

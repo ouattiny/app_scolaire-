@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titre %}Échéancier{% endblock %}
+{% block contenu %}
+<h1>Échéancier — {{ frais.classe.nom }} ({{ frais.annee_scolaire }})</h1>
+
+<div class="panneau" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+  <div class="stat-cards" style="flex:1;">
+    <div class="stat-card"><div><div class="valeur">{{ frais.montant_total }}</div><div class="libelle">FCFA — scolarité totale</div></div></div>
+    <div class="stat-card {{ 'accent' if total_tranches != frais.montant_total }}">
+      <div><div class="valeur">{{ total_tranches }}</div><div class="libelle">FCFA — total des tranches configurées</div></div>
+    </div>
+  </div>
+</div>
+{% if total_tranches != frais.montant_total %}
+<div class="flash flash-warning">L'échéancier ne correspond pas encore au montant total de la scolarité.</div>
+{% endif %}
+
+{% if session.get('role') == 'admin' %}
+<details class="panneau" style="padding:0;">
+  <summary style="cursor:pointer; padding:16px 18px; font-family:var(--pol-affichage); font-weight:700; color:var(--encre); list-style:none; display:flex; align-items:center; gap:8px;">
+    <span style="color:var(--vert);">＋</span> Ajouter une tranche
+  </summary>
+  <form method="post" style="padding:4px 18px 20px; display:flex; gap:14px; flex-wrap:wrap; align-items:end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><label for="nom">Nom de la tranche</label><input id="nom" name="nom" placeholder="ex: 1ère tranche" required></div>
+    <div><label for="montant_exige">Montant exigé (FCFA)</label><input id="montant_exige" name="montant_exige" type="number" step="500" min="0" required></div>
+    <div><label for="trimestre_associe">Exigible à partir du trimestre</label>
+      <select id="trimestre_associe" name="trimestre_associe">
+        <option value="1">Trimestre 1</option>
+        <option value="2">Trimestre 2</option>
+        <option value="3">Trimestre 3</option>
+      </select>
+    </div>
+    <div><label for="date_limite">Date limite (jj/mm/aaaa)</label><input id="date_limite" name="date_limite" placeholder="optionnel"></div>
+    <button type="submit" class="accent">Ajouter la tranche</button>
+  </form>
+</details>
+{% endif %}
+
+<div class="panneau" style="padding:0; margin-top:16px; overflow:hidden;">
+  {% if not frais.tranches %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone">💳</div>
+    <div class="etat-vide-titre">Aucune tranche configurée</div>
+    <div class="etat-vide-texte">Ajoutez la première tranche de l'échéancier ci-dessus.</div>
+  </div>
+  {% else %}
+  <table class="data" style="box-shadow:none; border-radius:0;">
+    <tr><th>Tranche</th><th>Montant exigé</th><th>Exigible au</th><th>Date limite</th>{% if session.get('role') == 'admin' %}<th style="text-align:right;">Action</th>{% endif %}</tr>
+    {% for t in frais.tranches %}
+    <tr>
+      <td style="font-weight:600;">{{ t.nom }}</td>
+      <td>{{ t.montant_exige }} FCFA</td>
+      <td>Trimestre {{ t.trimestre_associe }}</td>
+      <td style="color:var(--texte-att);">{{ t.date_limite or "—" }}</td>
+      {% if session.get('role') == 'admin' %}
+      <td style="text-align:right;">
+        <form method="post" action="{{ url_for('scolarite.supprimer_tranche', tranche_id=t.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger" style="padding:6px 12px; font-size:12px;" onclick="return confirm('Supprimer cette tranche ?');">Supprimer</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<p style="margin-top:14px;"><a class="btn secondaire" href="{{ url_for('scolarite.accueil') }}">← Retour à la scolarité</a></p>
+{% endblock %}

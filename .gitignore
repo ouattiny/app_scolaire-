@@ -1,0 +1,38 @@
+# ---- Secrets / configuration locale ----
+.env
+.env.*
+!.env.example
+
+# ---- Données locales (jamais versionnées : spécifiques à chaque déploiement) ----
+instance/
+sauvegardes/
+app/static/uploads/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.Python
+build/
+dist/
+
+# ---- Environnements virtuels ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Éditeurs / OS ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log

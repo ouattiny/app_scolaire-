@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion{% if etablissement_app and etablissement_app.nom %} — {{ etablissement_app.nom }}{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="display:block;">
+  <div class="login-page">
+    <div class="login-box">
+      {% if etablissement_app and etablissement_app.logo_path %}
+      <img src="{{ etablissement_app.logo_path }}" alt="" style="display:block; height:52px; margin:0 auto 14px;">
+      {% endif %}
+      <h1>{{ etablissement_app.nom if etablissement_app and etablissement_app.nom else "Gestion Scolaire" }}</h1>
+      <p style="text-align:center; color:var(--texte-att); font-size:13px; margin-top:-8px;">Gestion Scolaire Pro — Espace de connexion</p>
+      {% include "_toasts.html" %}
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="identifiant">Identifiant</label>
+        <input id="identifiant" type="text" name="identifiant" required autofocus {{ "disabled" if secondes_restantes }}>
+        <label for="mot_de_passe">Mot de passe</label>
+        <input id="mot_de_passe" type="password" name="mot_de_passe" required {{ "disabled" if secondes_restantes }}>
+        <button type="submit" id="bouton-connexion" {{ "disabled" if secondes_restantes }}>Se connecter</button>
+        {% if secondes_restantes %}
+        <p id="compte-a-rebours" style="text-align:center; color:var(--danger); font-weight:600; margin-top:10px;"></p>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='toasts.js') }}"></script>
+  {% if secondes_restantes %}
+  <script>
+    // Affichage uniquement : le compte à rebours ici ne fait que
+    // RAPPELER le temps restant à l'écran, il ne décide jamais si la
+    // connexion est autorisée — c'est le serveur qui revérifie à chaque
+    // soumission, avec sa propre horloge (voir app/securite_connexion.py).
+    (function () {
+      var restant = {{ secondes_restantes|int }};
+      var el = document.getElementById('compte-a-rebours');
+      function actualiser() {
+        if (restant <= 0) {
+          el.textContent = "Nouvel essai possible — actualise la page.";
+          document.getElementById('identifiant').disabled = false;
+          document.getElementById('mot_de_passe').disabled = false;
+          document.getElementById('bouton-connexion').disabled = false;
+          return;
+        }
+        var h = Math.floor(restant / 3600);
+        var m = Math.floor((restant % 3600) / 60);
+        var s = restant % 60;
+        var texte = h ? (h + " h " + String(m).padStart(2, "0") + " min") : (m ? (m + " min " + String(s).padStart(2, "0") + " s") : (s + " s"));
+        el.textContent = "Réessayez dans " + texte + ".";
+        restant -= 1;
+        setTimeout(actualiser, 1000);
+      }
+      actualiser();
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>

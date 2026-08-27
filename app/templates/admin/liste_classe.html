@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Liste — {{ classe.nom }}</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 20px; background: #ccc; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 15mm; border: 1px solid #000; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 2px; }
+  .sous-titre { text-align: center; font-size: 13px; color: #444; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+  th { background: #e4e4e4; }
+  td.num { text-align: center; width: 8%; }
+  td.sexe { text-align: center; width: 8%; }
+  .no-print { text-align: center; margin-bottom: 12px; }
+  .no-print button { padding: 8px 18px; font-size: 13px; cursor: pointer; background: #1a3a6b; color: #fff; border: none; border-radius: 4px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { border: none; margin: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Imprimer / Exporter en PDF</button></div>
+<div class="page">
+  <h1>{{ etablissement.nom if etablissement else "" }}</h1>
+  <div class="sous-titre">
+    Liste des élèves — Classe : {{ classe.nom }} ({{ classe.niveau.nom }}) —
+    Année scolaire {{ etablissement.annee_scolaire if etablissement else "" }} —
+    Effectif : {{ eleves|length }}
+  </div>
+  <table>
+    <tr>
+      <th class="num">N°</th>
+      <th>Matricule</th>
+      <th>Nom</th>
+      <th>Prénoms</th>
+      <th class="sexe">Sexe</th>
+      <th>Date de naissance</th>
+      <th>Lieu de naissance</th>
+    </tr>
+    {% for e in eleves %}
+    <tr>
+      <td class="num">{{ loop.index }}</td>
+      <td>{{ e.matricule }}</td>
+      <td>{{ e.nom }}</td>
+      <td>{{ e.prenoms }}</td>
+      <td class="sexe">{{ e.sexe }}</td>
+      <td>{{ e.date_naissance }}</td>
+      <td>{{ e.lieu_naissance }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+</body>
+</html>

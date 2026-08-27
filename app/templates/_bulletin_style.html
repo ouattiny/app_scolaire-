@@ -1,0 +1,107 @@
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #000;
+    background: #ccc;
+    margin: 0;
+    padding: 20px 0;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #fff;
+    padding: 8mm 10mm;
+    border: 1px solid #000;
+    font-size: 10.5px;
+    display: flex;
+    flex-direction: column;
+  }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 1px solid #000; padding: 3px 6px; vertical-align: middle; }
+  .no-border td, .no-border th { border: none; }
+
+  /* ---------- En-tête institutionnel ---------- */
+  .header-table td { text-align: center; font-size: 9.5px; line-height: 1.35; padding: 4px 6px; }
+  .titre-bulletin-cadre {
+    display: inline-block; border: 1.5px solid #000; border-radius: 3px;
+    padding: 4px 10px;
+  }
+  .header-table .titre-bulletin { font-size: 13.5px; font-weight: 700; }
+  .header-table .sous-titre { font-size: 11px; font-weight: 600; }
+
+  /* ---------- Bloc établissement ---------- */
+  .etab-table td { vertical-align: middle; padding: 4px 8px; }
+  .logo-box { width: 20mm; text-align: center; }
+  .logo-box img { max-width: 16mm; max-height: 16mm; }
+  .etab-nom { font-weight: 700; font-size: 13px; }
+  .etab-info { font-size: 9.5px; margin-top: 2px; }
+  .code-box { text-align: right; font-size: 9.5px; }
+
+  /* ---------- Bloc identification élève ---------- */
+  .id-table td { font-size: 10.5px; padding: 4px 6px; }
+  .id-label { font-weight: 600; white-space: nowrap; }
+  .id-value { font-weight: 700; }
+  .photo-cell { width: 14%; text-align: center; padding: 2px; }
+  .photo-box {
+    width: 22mm; height: 27mm; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; text-align: center; color: #555;
+  }
+  .photo-box img { max-width: 100%; max-height: 100%; }
+
+  /* ---------- Tableau des notes ---------- */
+  .notes-table { font-size: 10px; }
+  .notes-table td, .notes-table th { padding: 3px 5px; }
+  .notes-table th { background: #e4e4e4; font-weight: 700; text-align: center; }
+  .notes-table td.matiere { text-align: left; }
+  .notes-table td.num { text-align: center; }
+  .bilan-row td { background: #d6d6d6; font-weight: 700; text-align: center; }
+  .totaux-row td { background: #bdbdbd; font-weight: 700; text-align: center; }
+  .sig-col { width: 26mm; }
+
+  /* ---------- Bilan trimestriel ---------- */
+  .bilan-section-title {
+    background: #d6d6d6; font-weight: 700; text-align: center;
+    padding: 4px; border: 1px solid #000; margin-top: 5px; font-size: 11px;
+  }
+  .bilan3-table td { font-size: 10px; text-align: center; vertical-align: middle; padding: 4px; }
+  .bilan3-table .lbl { font-weight: 600; background: #eee; }
+  .bilan3-table .grand { font-size: 14px; font-weight: 700; }
+
+  /* ---------- Distinctions / sanctions ---------- */
+  .dist-table td { font-size: 10px; vertical-align: top; padding: 5px 8px; }
+  .dist-table .titre { font-weight: 700; text-align: center; background: #eee; }
+  .checkbox-line { display: block; margin: 3px 0; font-size: 10.5px; }
+  .checkbox-line .box {
+    display: inline-block; width: 10px; height: 10px; border: 1px solid #000;
+    margin-right: 5px; vertical-align: middle;
+  }
+  .box.checked { background: #000; }
+  .signature-zone { height: 16mm; text-align: center; padding-top: 16px; }
+
+  /* ---------- Bilan de fin d'année (T3 uniquement) ---------- */
+  .finannee-table td { font-size: 10px; text-align: center; padding: 5px; }
+  .finannee-table .lbl { font-weight: 600; background: #eee; }
+  .decision-box {
+    font-weight: 700; font-size: 14px; text-align: center;
+    padding-top: 8px;
+  }
+
+  /* Le contenu s'enchaîne normalement, sans espace vide artificiel entre
+     les blocs (le bulletin tient déjà sur une seule page grâce aux tailles
+     compactes ci-dessus). */
+  .bas-de-page { margin-top: 6px; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { border: none; margin: 0; }
+    .no-print { display: none; }
+  }
+  .no-print button {
+    padding: 8px 18px; font-size: 13px; cursor: pointer;
+    background: #1a3a6b; color: #fff; border: none; border-radius: 4px;
+  }
+</style>

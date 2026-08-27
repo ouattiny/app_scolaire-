@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Établissement{% endblock %}
+{% block contenu %}
+<h1>Établissement</h1>
+<p class="sous-titre">Ces informations apparaissent sur les bulletins et documents officiels.</p>
+
+<div class="panneau" style="max-width:640px;">
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin-bottom:12px;">Identité</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div><label for="nom">Nom de l'établissement</label><input id="nom" name="nom" value="{{ etablissement.nom }}" required style="width:100%;"></div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:160px;"><label for="code_creation">Code de création</label><input id="code_creation" name="code_creation" value="{{ etablissement.code_creation or '' }}" style="width:100%;"></div>
+        <div style="flex:1; min-width:160px;"><label for="statut">Statut</label><input id="statut" name="statut" value="{{ etablissement.statut or '' }}" placeholder="PRIVÉE / PUBLIQUE" style="width:100%;"></div>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:160px;"><label for="drena">DRENA</label><input id="drena" name="drena" value="{{ etablissement.drena or '' }}" style="width:100%;"></div>
+        <div style="flex:1; min-width:160px;"><label for="annee_scolaire">Année scolaire</label><input id="annee_scolaire" name="annee_scolaire" value="{{ etablissement.annee_scolaire or '' }}" placeholder="2025-2026" style="width:100%;"></div>
+      </div>
+      <div><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ etablissement.email or '' }}" style="width:100%;"></div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:22px 0 12px;">Responsables</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div><label for="nom_directeur">Nom du Directeur</label><input id="nom_directeur" name="nom_directeur" value="{{ etablissement.nom_directeur or '' }}" style="width:100%;"></div>
+      <div><label for="nom_censeur">Nom du Censeur</label><input id="nom_censeur" name="nom_censeur" value="{{ etablissement.nom_censeur or '' }}" style="width:100%;"></div>
+      <div><label for="nom_educateur">Nom de l'Éducateur</label><input id="nom_educateur" name="nom_educateur" value="{{ etablissement.nom_educateur or '' }}" style="width:100%;"></div>
+      <div><label for="nom_chef_etablissement">Nom du Chef d'établissement</label><input id="nom_chef_etablissement" name="nom_chef_etablissement" value="{{ etablissement.nom_chef_etablissement or '' }}" style="width:100%;"></div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--vert-fonce); margin:22px 0 12px;">Logo</div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      {% if etablissement.logo_path %}
+        <img src="{{ etablissement.logo_path }}" alt="Logo de l'établissement" style="height:56px; border:1px solid var(--bordure); border-radius:var(--rayon-sm); padding:4px; background:#fff;">
+      {% endif %}
+      <input name="logo" type="file" accept="image/*" style="flex:1;">
+    </div>
+    <p style="font-size:11.5px; color:var(--texte-att); margin-top:6px;">Affiché en couleur sur le bulletin.</p>
+
+    <button type="submit" class="accent" style="margin-top:18px;">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}
