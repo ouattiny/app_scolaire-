@@ -43,7 +43,7 @@ with app.app_context():
         print("    python init_db_production.py --forcer")
         sys.exit(1)
 
-    db.drop_all()
+    #db.drop_all()
     db.create_all()
 
     db.session.add(Etablissement(

@@ -1,6 +1,7 @@
 import os
+import ssl
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
 from flask import Flask, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 from .models import db
@@ -30,12 +31,43 @@ def create_app(config=None):
     # ------------------------------------------------------------------
     database_url = os.getenv("DATABASE_URL", f"sqlite:///{instance_dir / 'gestion_scolaire.db'}")
     est_postgres = database_url.startswith("postgres")
+    ssl_context_pg8000 = None
     if est_postgres:
         # Certains hébergeurs fournissent une URL "postgres://" (ancien
         # schéma), que SQLAlchemy 2.x n'accepte plus : on la corrige
         # silencieusement.
         if database_url.startswith("postgres://"):
             database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+        # Fournisseurs hébergés (Neon, Render Postgres, Supabase, RDS...) :
+        # leur URL de connexion inclut presque toujours "?sslmode=require"
+        # ou "?sslmode=verify-full" en paramètre de requête — un usage
+        # standard avec le pilote psycopg2, mais que le pilote pg8000
+        # (utilisé ici) ne comprend PAS : passé tel quel, SQLAlchemy le
+        # transmet à pg8000.connect() comme argument inconnu, qui lève
+        # aussitôt une erreur de connexion. On retire donc ce paramètre
+        # de l'URL et on active nous-mêmes le SSL, de la façon que
+        # pg8000 attend réellement (un objet ssl.SSLContext passé via
+        # connect_args — voir plus bas).
+        morceaux = urlparse(database_url)
+        parametres = dict(parse_qsl(morceaux.query))
+        mode_ssl = parametres.pop("sslmode", None) or parametres.pop("ssl", None)
+        # "channel_binding" (Neon l'ajoute parfois par défaut, en plus de
+        # sslmode) est lui aussi un paramètre propre à psycopg — pg8000 ne
+        # le reconnaît pas non plus et lèverait la même erreur si on le
+        # laissait dans l'URL.
+        parametres.pop("channel_binding", None)
+        if mode_ssl and mode_ssl.lower() not in ("disable", "false", "0"):
+            ssl_context_pg8000 = ssl.create_default_context()
+            if mode_ssl.lower() in ("require", "true", "1", "prefer", "allow"):
+                # "require" chiffre la connexion sans vérifier le certificat
+                # du serveur — c'est ce que fournissent la plupart des URL
+                # Neon par défaut. "verify-full"/"verify-ca" (ci-dessous)
+                # vérifient en plus l'identité du serveur.
+                ssl_context_pg8000.check_hostname = False
+                ssl_context_pg8000.verify_mode = ssl.CERT_NONE
+        database_url = urlunparse(morceaux._replace(query=urlencode(parametres)))
+
         # Si l'URL ne précise pas déjà un pilote (postgresql+xxx://), on
         # impose pg8000 plutôt que de laisser SQLAlchemy choisir psycopg2
         # par défaut (qui exigerait une compilation native).
@@ -68,6 +100,7 @@ def create_app(config=None):
                 "pool_size": 20,
                 "max_overflow": 30,
                 "pool_recycle": 1800,
+                **({"connect_args": {"ssl_context": ssl_context_pg8000}} if ssl_context_pg8000 else {}),
             }
             if est_postgres else
             {
