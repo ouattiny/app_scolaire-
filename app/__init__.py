@@ -290,7 +290,5 @@ def create_app(config=None):
         from .models import Etablissement
         etablissement = Etablissement.query.first()
         return render_template("accueil.html", etablissement=etablissement)
-    with app.app_context():
-    db.create_all()
-    
+
     return app
